@@ -9,7 +9,7 @@ function [mot] = load_motor(mot_pwr, mot_type)
 if mot_pwr < 100
     power = '0' + string(mot_pwr);
 else
-    power = 100;
+    power = mot_pwr;
 end
 
 if mot_type == "PSM"
