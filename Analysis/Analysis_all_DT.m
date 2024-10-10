@@ -1,3 +1,8 @@
+close all
+% Include the reduced efficiency for 2WD Tractors (Appendix F in
+% Mailhammers Thesis), this value is already included in the higher Motor Load,
+% but here it needs to be also included in the efficiency.
+DB_eff_r(DB_mot_pwr_f == 0) = DB_eff_r(DB_mot_pwr_f == 0) / 1.187;
 
 % Calculate overall necessary energy
 E = DB_E_f(:) + DB_E_r(:);
@@ -132,6 +137,8 @@ for i = 1 : n_sim  % for the length of databases
 
     end
 end
+
+res_phi=round(res_phi,10); % Rounding to avoid floating point errors in this variable
 
 %operation = ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
 times = [1617, 1207, 1201, 1201, 968, 1181];
@@ -291,7 +298,7 @@ share_2WD(:,2) = 1-share_2WD(:,1);
 % c = colorbar('Ticks', [1.3, 1.7, 2.1, 2.5], 'TickLabels', {'1.3', '1.7', '2.1', '2.5'});
 % c.Label.String = 'Gear step'; 
 % grid on
-
+% 
 
 %% Analyze efficiency and No. of shifts depending on operation
 eff_analysis = zeros(n_ops+1,3);
@@ -312,7 +319,7 @@ shift_analysis(end) = mean(shift_analysis(1:n_ops));
 select_full_DT = "all cycles"; % "all", "all cycles"   %% full_DT means that this drivetrain works for all cycles 
 select_WD = "all";          % "all", "2WD", "4WD"
 select_gears = "all";    % "all", "1 gear", "2 gears", "3 gears"
-select_topo = "all";  % "all", "axle-near", "wheel-near"
+select_topo = "axle-near";  % "all", "axle-near", "wheel-near"
 select_mot_type = "all";    % "all", "PSM", "IM"
 
 %%
@@ -382,19 +389,19 @@ y = x;
 %%
 %% Plot all cycles
 %%
-% symbol = ["o", "+", "*", "square", "^", "pentagram"];
-% figure
-% for i = 1:n_ops
-%     scatter(C(marker_DT_full), all_eff(i,marker_DT_full)*100, [], symbol(i))
-%     hold on
-% end
-% %title('Mean efficiency (' + string(select_WD) + ', ' + string(select_topo) + ', ' + string(select_gears) + ', ' + string(select_mot_type) + ', ' + string(select_full_DT) + ')')
-% xlabel('Drivetrain cost in €');
-% ylabel('Drivetrain efficiency within cylce in %');
-% legend(operation, 'Location', 'southwest')
-% %xlim([0 1]);
-% %ylim([0 1]);
-% grid on     
+symbol = ["o", "+", "*", "square", "^", "pentagram"];
+figure
+for i = 1:n_ops
+    scatter(C(marker_DT_full), all_eff(i,marker_DT_full)*100, [], symbol(i))
+    hold on
+end
+%title('Mean efficiency (' + string(select_WD) + ', ' + string(select_topo) + ', ' + string(select_gears) + ', ' + string(select_mot_type) + ', ' + string(select_full_DT) + ')')
+xlabel('Drivetrain cost in €');
+ylabel('Drivetrain efficiency within cylce in %');
+legend(operation, 'Location', 'southwest')
+%xlim([0 1]);
+%ylim([0 1]);
+grid on     
 
 %% Plot Drivetrain power vs. Number of gears with all drivetrains possible as color and topology as symbol 
 % symbols = ["o", "*"];
@@ -464,32 +471,213 @@ ylabel('Number of gears')
 lgd1 = legend(scat_4, 'axle near', 'wheel near');
 title(lgd1,'Architecture')
 lgd1.Location='NorthEastOutside';
-% lgd2 = legend([scat_4(1) scat_3(1) scat_2(1) scat_1(1)], 'All cycles possible', 'Only transport, seeder & power harrow', 'Only seeder & power harrow', 'Only power harrow possible');
-% title(lgd2,'Drivetrain feasibility with cycles')
-% lgd2.Location='SoutheastOutside';
+lgd2 = legend([scat_4(1) scat_3(1) scat_2(1) scat_1(1)], 'All cycles possible', 'Only transport, seeder & power harrow', 'Only seeder & power harrow', 'Only power harrow possible');
+title(lgd2,'Drivetrain feasibility with cycles')
+lgd2.Location='SoutheastOutside';
 grid on
 
+%% Lukas Plot Drivetrain power vs. Number of gears with all drivetrains possible as color for wheel near (split up into different cycles)
+symbols = ["o", "o"];
+gears_offset = [0, 0];
+scat_1 = [];
+scat_2 = [];
+scat_3 = [];
+scat_4 = [];
+
+figure;
+
+% Only include topo == 2
+topo_value = 2;
+
+% Axle near
+i = 1;
+if any(res_topo == topo_value & marker_DT_full == 0)
+    scat_1 = scatter(res_mot_pwr(res_topo == topo_value & marker_DT_full == 0), res_num_gears(res_topo == topo_value & marker_DT_full == 0) + gears_offset(i), [], [0.8500 0.3250 0.0980], symbols(i), 'filled');
+    hold on;
+end
+if any(res_topo == topo_value & all(all_eff([5 6], :) > 0))
+    scat_2 = scatter(res_mot_pwr(res_topo == topo_value & all(all_eff([5 6], :) > 0)), res_num_gears(res_topo == topo_value & all(all_eff([5 6], :) > 0)) + gears_offset(i), [], [0.9290 0.6940 0.1250], symbols(i), 'filled');
+    hold on;
+end
+if any(res_topo == topo_value & all(all_eff([3 5 6], :) > 0))
+    scat_3 = scatter(res_mot_pwr(res_topo == topo_value & all(all_eff([3 5 6], :) > 0)), res_num_gears(res_topo == topo_value & all(all_eff([3 5 6], :) > 0)) + gears_offset(i), [], [0.4660 0.6740 0.1880], symbols(i), 'filled');
+    hold on;
+end
+if any(res_topo == topo_value & marker_DT_full == 1)
+    scat_4 = scatter(res_mot_pwr(res_topo == topo_value & marker_DT_full == 1), res_num_gears(res_topo == topo_value & marker_DT_full == 1) + gears_offset(i), [], [0 0.4470 0.7410], symbols(i), 'filled');
+    hold on;
+end
+
+% Wheel near
+i = 2;
+if any(res_topo == topo_value & marker_DT_full == 0)
+    scat_1 = [scat_1, scatter(res_mot_pwr(res_topo == topo_value & marker_DT_full == 0), res_num_gears(res_topo == topo_value & marker_DT_full == 0) + gears_offset(i), [], [0.8500 0.3250 0.0980], symbols(i))];
+    hold on;
+end
+if any(res_topo == topo_value & all(all_eff([5 6], :) > 0))
+    scat_2 = [scat_2, scatter(res_mot_pwr(res_topo == topo_value & all(all_eff([5 6], :) > 0)), res_num_gears(res_topo == topo_value & all(all_eff([5 6], :) > 0)) + gears_offset(i), [], [0.9290 0.6940 0.1250], symbols(i))];
+    hold on;
+end
+if any(res_topo == topo_value & all(all_eff([3 5 6], :) > 0))
+    scat_3 = [scat_3, scatter(res_mot_pwr(res_topo == topo_value & all(all_eff([3 5 6], :) > 0)), res_num_gears(res_topo == topo_value & all(all_eff([3 5 6], :) > 0)) + gears_offset(i), [], [0.4660 0.6740 0.1880], symbols(i))];
+    hold on;
+end
+if any(res_topo == topo_value & marker_DT_full == 1)
+    scat_4 = [scat_4, scatter(res_mot_pwr(res_topo == topo_value & marker_DT_full == 1), res_num_gears(res_topo == topo_value & marker_DT_full == 1) + gears_offset(i), [], [0 0.4470 0.7410], symbols(i))];
+    hold on;
+end
+
+% Set axis limits and labels
+xlim([30 160]);
+ylim([0.5 3.5]);
+yticks([1 2 3]);
+yticklabels({'1', '2', '3'});
+xlabel('Drivetrain power in kW');
+ylabel('Number of gears');
+
+% Create the first legend for architecture
+if ~isempty(scat_4)
+    lgd1 = legend(scat_4, 'Axle near', 'Wheel near');
+    title(lgd1, 'Architecture');
+    lgd1.Location = 'NorthEastOutside';
+end
+
+% Create the second legend for drivetrain feasibility with cycles
+valid_scats = [scat_4(1), scat_3(1), scat_2(1), scat_1(1)];
+valid_labels = {'All cycles possible', 'Only transport, seeder & power harrow', 'Only seeder & power harrow', 'Only power harrow possible'};
+
+% Check which scatter objects are non-empty (valid)
+valid_indices = isvalid(valid_scats);
+
+% Only create the legend if there are valid scatter objects
+if any(valid_indices)
+    lgd2 = legend(valid_scats(valid_indices), valid_labels(valid_indices));
+    title(lgd2, 'Drivetrain feasibility with cycles');
+    lgd2.Location = 'SoutheastOutside';
+end
+
+% Enable grid
+grid on;
+
+title 'Feasible Cycles with different Number of Gears'
+
+
+
+%% Lukas Plot Drivetrain power vs. Number of gears with all drivetrains possible as color for wheel near (split up into different cycles)
+
+
+% Create a figure
+figure; 
+
+% Define colors, labels, and line styles for each configuration
+configurations = {'Plow', 'Cultivator', 'Transport', 'Mower', 'Power Harrow', 'Seeder'};
+colors = {'b', 'g', 'r', 'm', 'c', 'y'}; % Different colors for each
+lineStyles = {'-', '--', ':', '-.', '-', '--'}; % Different line styles for better distinction
+
+% Loop through each configuration
+for i = 1:length(configurations)
+    % Step 1: Find the valid configurations
+    valid_config = all_eff(i,:) > 0;
+    valid_motor_power = res_mot_pwr(valid_config);
+    valid_num_gears = res_num_gears(valid_config);
+    
+    % Step 2: Create a polygon around the points using the convex hull
+    k = convhull(valid_motor_power, valid_num_gears);
+    
+    % Step 3: Plot the edges of the polygon with transparency and different styles
+    plot(valid_motor_power(k), valid_num_gears(k), ...
+        'Color', colors{i}, 'LineWidth', 2, 'LineStyle', lineStyles{i});
+    hold on; % Keep the current plot
+end
+
+% Step 4: Finalize the plot
+xlabel('Motor Power');
+ylabel('Number of Gears');
+xlim ([min(valid_motor_power)-10 max(valid_motor_power)+10])
+ylim([0.8 3.2])
+yticks([1 2 3]);
+title('Possible Configurations of Motor Power vs Number of Gears');
+grid on;
+
+% Create a legend with configuration names
+legend(configurations, 'Location', 'Best');
+hold off; % Release the plot hold
+
+
+%% Lukas Plot Drivetrain power vs. Number of gears with all drivetrains possible as color for wheel near (split up into different cycles)
+% Hatchfill2 function is used to create hatched lines
+% Create a figure
+figure;
+
+% Define colors, labels, and line styles for each configuration
+configurations = {'Plow', 'Cultivator', 'Transport', 'Mower', 'Power Harrow', 'Seeder'};
+colors = {'b', 'g', 'r', 'm', 'c', 'y'}; % Different colors for each
+lineStyles = {'-', '--', ':', ':', '--', '-.'}; % Different line styles for better distinction
+hatchStyles = {'single', 'single', 'single', 'single', 'single', 'single'}; % Hatching styles
+hatchAngle = {45,-45,15,-15,60,-60};
+hatchDensity = 5; % Lower value -> more spacing 
+
+% Initialize an array to store the dummy handles for the legend
+legendHandles = gobjects(1, length(configurations));
+
+% Loop through each configuration
+for i = 1:length(configurations)
+    % Step 1: Find the valid configurations
+    valid_config = all_eff(i,:) > 0;
+    valid_motor_power = res_mot_pwr(valid_config);
+    valid_num_gears = res_num_gears(valid_config);
+    
+    % Step 2: Create a polygon around the points using the convex hull
+    k = convhull(valid_motor_power, valid_num_gears);
+    
+    % Step 3: Create a patch for the polygon
+    patchHandle = patch(valid_motor_power(k), valid_num_gears(k), colors{i}, ...
+        'FaceAlpha', 0.0, 'EdgeColor', colors{i}, 'LineStyle', lineStyles{i}, 'LineWidth', 2);
+    hold on; % Keep the current plot
+    
+    % Step 4: Apply the hatchfill2 function to the patch
+    hatchfill2(patchHandle, hatchStyles{i}, 'HatchAngle', hatchAngle{i}, 'HatchDensity', hatchDensity, 'HatchLineWidth', 1);
+    
+    % Step 5: Create a dummy plot handle for the legend (an invisible line)
+    legendHandles(i) = plot(NaN, NaN, 'Color', colors{i}, 'LineWidth', 2, 'LineStyle', lineStyles{i});
+end
+
+% Step 6: Finalize the plot
+xlabel('Motor Power');
+ylabel('Number of Gears');
+xlim([min(valid_motor_power)-10 max(valid_motor_power)+10]);
+ylim([0.8 3.2]);
+yticks([1 2 3]);
+title('Possible Configurations of Motor Power vs Number of Gears');
+grid on;
+
+% Create a legend with configuration names using the dummy handles
+legend(legendHandles, configurations, 'Location', 'Best');
+hold off; % Release the plot hold
+
+
+
 %% Compare efficiencies of power harrow for all drivetrains and full drivetrains
-% figure; 
-% scatter(res_mot_pwr(end), all_eff(5,end)*100, [], [0.8500 0.3250 0.0980]);
-% hold on
-% scatter(res_mot_pwr(marker_DT_full == 1), all_eff(5,marker_DT_full == 1)*100, [], [0 0.4470 0.7410]); 
-% grid on; 
-% ylim([35 85]); 
-% xlim([30 160]); 
-% xlabel('Drivetrain power in kW'); 
-% ylabel('Cycle efficiency with power harrow in %'); 
-% lgd2 = legend('Only power harrow', 'All cycles possible');
-% title(lgd2,'Drivetrain feasibility')
-% lgd2.Location='Southwest';    
-% 
-% figure; 
-% scatter(res_mot_pwr(marker_DT_full == 0), all_eff(5,marker_DT_full == 0)*100, [], [0.8500 0.3250 0.0980]); 
-% grid on; 
-% ylim([35 85]); 
-% xlim([30 160]); 
-% xlabel('Drivetrain power in kW'); 
-% ylabel('Cycle efficiency with power harrow in %');
+figure; 
+scatter(res_mot_pwr(end), all_eff(5,end)*100, [], [0.8500 0.3250 0.0980]);
+hold on
+scatter(res_mot_pwr(marker_DT_full == 1), all_eff(5,marker_DT_full == 1)*100, [], [0 0.4470 0.7410]); 
+grid on; 
+ylim([35 85]); 
+xlim([30 160]); 
+xlabel('Drivetrain power in kW'); 
+ylabel('Cycle efficiency with power harrow in %'); 
+lgd2 = legend('Only power harrow', 'All cycles possible');
+title(lgd2,'Drivetrain feasibility')
+lgd2.Location='Southwest';    
+
+figure; 
+scatter(res_mot_pwr(marker_DT_full == 0), all_eff(5,marker_DT_full == 0)*100, [], [0.8500 0.3250 0.0980]); 
+grid on; 
+ylim([35 85]); 
+xlim([30 160]); 
+xlabel('Drivetrain power in kW'); 
+ylabel('Cycle efficiency with power harrow in %');
 
 %%
 %% Plot efficiency vs. cost for even split of operations
@@ -667,99 +855,99 @@ grid on
 % c.Label.String = 'Power share rear axle';
 
 %% Number of gears vs. Efficiency with motor type as color and topology as symbol 
-% symbols = ["o", "*"];
-% gears_offset = [-0.05, 0.05];
-% z = unique(res_topo);
-% plot_mot_type = res_mot_type == "PSM";
-% figure
-% for i = 1:2
-%     topo_value = z(i);
-%     scatter(res_num_gears(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], plot_mot_type(res_topo == z(i)), symbols(i))
-%     hold on
-% end
-% %xlim([0.5 3.5])
-% %ylim([0.82 0.92])
-% xticks([1 2 3])
-% xticklabels({'1', '2', '3'})
-% xlabel('Number of gears')
-% ylabel('Drivetrain efficiency')
-% %title('Drivetrain mean efficiency')
-% lgd = legend('axle near', 'wheel near');
-% title(lgd,'Architecture')
-% lgd.Location='NorthEastOutside';
-% colormap(jet)
-% c = colorbar('Ticks', [0, 1], 'TickLabels', {'IM', 'PSM'});
-% c.Label.String = 'Electric machine type';  
-% grid on
-% 
-% %% Drivetrain power vs. Efficiency with motor type as color and topology as symbol 
-% symbols = ["o", "*"];
-% gears_offset = [0, 0];
-% z = unique(res_topo);
-% plot_mot_type = res_mot_type == "PSM";
-% figure
-% for i = 1:2
-%     topo_value = z(i);
-%     scatter(res_mot_pwr(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], plot_mot_type(res_topo == z(i)), symbols(i))
-%     hold on
-% end
-% xlim([30 160])
-% xlabel('Drivetrain power in kW')
-% ylabel('Drivetrain efficiency')
-% %title('Drivetrain mean efficiency')
-% lgd = legend('axle near', 'wheel near');
-% title(lgd,'Architecture')
-% lgd.Location='NorthEastOutside';
-% colormap(jet)
-% c = colorbar('Ticks', [0, 1], 'TickLabels', {'IM', 'PSM'});
-% c.Label.String = 'Electric machine type';  
-% grid on
-% 
-% %% Drivetrain power vs. Efficiency with gear step as color and topology as symbol 
-% symbols = ["o", "*"];
-% gears_offset = [0, 0];
-% z = unique(res_topo);
-% figure
-% for i = 1:2
-%     topo_value = z(i);
-%     scatter(res_mot_pwr(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], res_phi(res_topo == z(i)), symbols(i))
-%     hold on
-% end
-% xlim([30 160])
-% xlabel('Drivetrain power in kW')
-% ylabel('Drivetrain efficiency')
-% %title('Drivetrain mean efficiency')
-% lgd = legend('axle near', 'wheel near');
-% title(lgd,'Architecture')
-% lgd.Location='NorthEastOutside';
-% colormap(jet)
-% c = colorbar('Ticks', [1.3, 1.7, 2.1, 2.5], 'TickLabels', {'1.3', '1.7', '2.1', '2.5'});
-% c.Label.String = 'Gear step';  
-% grid on
-% 
-% %% Gear step vs. Efficiency with drivetrain power as color and topology as symbol 
-% symbols = ["o", "*"];
-% gears_offset = [0, 0];
-% z = unique(res_topo);
-% figure
-% for i = 1:2
-%     topo_value = z(i);
-%     scatter(res_phi(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], res_mot_pwr(res_topo == z(i)), symbols(i))
-%     hold on
-% end
-% xlim([1.2 2.6])
-% xticks([1.3, 1.7, 2.1, 2.5])
-% xticklabels({'1.3', '1.7', '2.1', '2.5'})
-% xlabel('Gear step')
-% ylabel('Drivetrain efficiency')
-% %title('Drivetrain mean efficiency')
-% lgd = legend('axle near', 'wheel near');
-% title(lgd,'Architecture')
-% lgd.Location='NorthEastOutside';
-% colormap(jet)
-% c = colorbar; %('Ticks', [1.3, 1.7, 2.1, 2.5], 'TickLabels', {'1.3', '1.7', '2.1', '2.5'});
-% c.Label.String = 'Drivetrain power in kW';  
-% grid on
+symbols = ["o", "*"];
+gears_offset = [-0.05, 0.05];
+z = unique(res_topo);
+plot_mot_type = res_mot_type == "PSM";
+figure
+for i = 1:2
+    topo_value = z(i);
+    scatter(res_num_gears(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], plot_mot_type(res_topo == z(i)), symbols(i))
+    hold on
+end
+%xlim([0.5 3.5])
+%ylim([0.82 0.92])
+xticks([1 2 3])
+xticklabels({'1', '2', '3'})
+xlabel('Number of gears')
+ylabel('Drivetrain efficiency')
+%title('Drivetrain mean efficiency')
+lgd = legend('axle near', 'wheel near');
+title(lgd,'Architecture')
+lgd.Location='NorthEastOutside';
+colormap(jet)
+c = colorbar('Ticks', [0, 1], 'TickLabels', {'IM', 'PSM'});
+c.Label.String = 'Electric machine type';  
+grid on
+
+%% Drivetrain power vs. Efficiency with motor type as color and topology as symbol 
+symbols = ["o", "*"];
+gears_offset = [0, 0];
+z = unique(res_topo);
+plot_mot_type = res_mot_type == "PSM";
+figure
+for i = 1:2
+    topo_value = z(i);
+    scatter(res_mot_pwr(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], plot_mot_type(res_topo == z(i)), symbols(i))
+    hold on
+end
+xlim([30 160])
+xlabel('Drivetrain power in kW')
+ylabel('Drivetrain efficiency')
+%title('Drivetrain mean efficiency')
+lgd = legend('axle near', 'wheel near');
+title(lgd,'Architecture')
+lgd.Location='NorthEastOutside';
+colormap(jet)
+c = colorbar('Ticks', [0, 1], 'TickLabels', {'IM', 'PSM'});
+c.Label.String = 'Electric machine type';  
+grid on
+
+%% Drivetrain power vs. Efficiency with gear step as color and topology as symbol 
+symbols = ["o", "*"];
+gears_offset = [0, 0];
+z = unique(res_topo);
+figure
+for i = 1:2
+    topo_value = z(i);
+    scatter(res_mot_pwr(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], res_phi(res_topo == z(i)), symbols(i))
+    hold on
+end
+xlim([30 160])
+xlabel('Drivetrain power in kW')
+ylabel('Drivetrain efficiency')
+%title('Drivetrain mean efficiency')
+lgd = legend('axle near', 'wheel near');
+title(lgd,'Architecture')
+lgd.Location='NorthEastOutside';
+colormap(jet)
+c = colorbar('Ticks', [1.3, 1.7, 2.1, 2.5], 'TickLabels', {'1.3', '1.7', '2.1', '2.5'});
+c.Label.String = 'Gear step';  
+grid on
+
+%% Gear step vs. Efficiency with drivetrain power as color and topology as symbol 
+symbols = ["o", "*"];
+gears_offset = [0, 0];
+z = unique(res_topo);
+figure
+for i = 1:2
+    topo_value = z(i);
+    scatter(res_phi(res_topo == z(i))+gears_offset(i), res_eff_mean(res_topo == z(i)), [], res_mot_pwr(res_topo == z(i)), symbols(i))
+    hold on
+end
+xlim([1.2 2.6])
+xticks([1.3, 1.7, 2.1, 2.5])
+xticklabels({'1.3', '1.7', '2.1', '2.5'})
+xlabel('Gear step')
+ylabel('Drivetrain efficiency')
+%title('Drivetrain mean efficiency')
+lgd = legend('axle near', 'wheel near');
+title(lgd,'Architecture')
+lgd.Location='NorthEastOutside';
+colormap(jet)
+c = colorbar; %('Ticks', [1.3, 1.7, 2.1, 2.5], 'TickLabels', {'1.3', '1.7', '2.1', '2.5'});
+c.Label.String = 'Drivetrain power in kW';  
+grid on
 
 %% Number of gear shifts
 
@@ -783,268 +971,268 @@ grid on
 %% Plot maximum efficiency for different operations and solution space variations
 %%
 % Add farm types to efficiency matrix
-% all_eff(8,:) = res_eff_grain;
-% all_eff(9,:) = res_eff_vineyard;
-% 
-% % Topology
-% figure;
-% for i=4:-2:2
-%     plot_value = max(all_eff(:,marker_DT_full & res_topo == i), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend('wheel near', 'axle near');
-% lgd.Location = 'North';
-% title(lgd,'Architecture')
-% 
-% % Number of gears
-% figure;
-% scat = [];
-% for i=1:3
-%     plot_value = max(all_eff(:,marker_DT_full & res_num_gears == i), [], 2)*100;
-%     scat(i) = scatter(1:9, plot_value, 60, 'filled');
-%     hold on
-% end
-% plot_value = max(all_eff(7,marker_DT_full & res_num_gears == 2), [], 2)*100;
-% scatter(7, plot_value, 75, [0.8500 0.3250 0.0980], 'filled');
-% hold on
-% plot_value = max(all_eff(7,marker_DT_full & res_num_gears == 3), [], 2)*100;
-% scatter(7, plot_value, 45, [0.9290 0.6940 0.1250], 'filled');
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend(scat, 'one', 'two', 'three');
-% lgd.Location = 'North';
-% title(lgd,'Number of gears')
-% 
-% % Motor type
-% figure;
-% string_mot_type = ["PSM", "IM"];
-% for i=1:2
-%     plot_value = max(all_eff(:,marker_DT_full & res_mot_type == string_mot_type(i)), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend(string_mot_type);
-% lgd.Location = 'North';
-% title(lgd,'EM type')
-% 
-% % Power
-% figure;
-% array_power = [0 68, 95, 125, 155];
-% for i=1:4
-%     plot_value = max(all_eff(:,marker_DT_full & res_mot_pwr < array_power(i+1) & res_mot_pwr >= array_power(i)), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend('55 - 65', '70 - 90', '100 - 120', '130 -150');
-% lgd.Location = 'North';
-% title(lgd,'Drivetrain power in kW')
-% 
-% % Gear step (phi)
-% figure;
-% values_phi = [1.3, 1.7, 2.1, 2.5];
-% for i=1:4
-%     plot_value = max(all_eff(:,marker_DT_full & abs(res_phi - values_phi(i))<0.001), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend(string(values_phi));
-% lgd.Location = 'North';
-% title(lgd,'Gears step')
-% 
-% % 2WD / 4WD
-% figure;
-% mark_2WD = res_mot_pwr_f == 0;
-% mark_4WD = res_mot_pwr_f > 0;
-% mark_WD = [mark_2WD; mark_4WD];
-% for i=1:2
-%     plot_value = max(all_eff(:,marker_DT_full & mark_WD(i,:)), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend('2WD', '4WD');
-% lgd.Location = 'North';
-% title(lgd,'Driven axles')
-% 
-% 
-% % 2WD / 4WD Energy consumption
-% figure;
-% all_eff(8,:) = res_eff_grain;
-% all_eff(9,:) = res_eff_vineyard;
-% mark_2WD = res_mot_pwr_f == 0;
-% mark_4WD = res_mot_pwr_f > 0;
-% mark_WD = [mark_2WD; mark_4WD];
-% for i=1:2
-% 
-% for j = 1:9
-%     [~, I_max] = max(all_eff(j,marker_DT_full & mark_WD(i,:)), [], 2);
-%     res_E_all = res_E(j,marker_DT_full & mark_WD(i,:));
-%     plot_value(j) = res_E_all(I_max);
-% end
-% scatter(1:9, plot_value, 60, 'filled')
-% hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% %ylim([65 90])
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Energy consumption in cycle in kWh')
-% lgd = legend('2WD', '4WD');
-% lgd.Location = 'North';
-% title(lgd,'Driven axles')
-% 
-% % Power share rear
-% figure;
-% vis_pwr_share = res_mot_pwr_r./res_mot_pwr;
-% array_pwr_share = [0 0.6, 0.7, 0.8, 0.96];
-% for i=1:4
-%     plot_value = max(all_eff(:,marker_DT_full & vis_pwr_share < array_pwr_share(i+1) & vis_pwr_share >= array_pwr_share(i)), [], 2)*100;
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend('50 - 59 %', '60 - 69 %', '70 - 79 %', '80 - 95 %');
-% lgd.Location = 'North';
-% title(lgd,'Power share rear axle')
-% 
-% % Shift algorithm Efficiency
-% data = [85.4	47	85.1	40	84.0	0.6	84.8	29
-% 86.0	33	86.4	27	83.7	1.1	85.4	20
-% 74.2	11	74.2	6	73.5	1.1	74.0	6
-% 78.4	47	79.1	43	72.6	1.4	76.7	30
-% 77.7	17	78.9	15	72.8	1.0	76.5	11
-% 83.1	25	83.4	23	80.8	0.3	82.4	16
-% 78.7	30	79.6	26	76.2	0.9	78.2	19
-% 80.10	36	80.60	31	78.0	1	79.6	23
-% 76.5	25	77.2	22	74.4	1	76.0	16
-% ];
-% % Extracting the required columns
-% plot_max_eff = data(:, [1, 3, 5, 7]);
-% plot_num_shifts = data(:, [2, 4, 6, 8]);
-% figure;
-% for i=1:3
-%     plot_value = plot_max_eff(:,i);
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Maximum cycle efficiency in %')
-% lgd = legend('Hysteresis-band', 'Hysteresis-area', 'Minimum shift');
-% lgd.Location = 'North';
-% title(lgd,'Shift algorithms')
-% 
-% % Shift algorithm number of shifts
-% figure;
-% for i=1:3
-%     plot_value = plot_num_shifts(:,i);
-%     scatter(1:9, plot_value, 60, 'filled')
-%     hold on
-% end
-% xline(6.5)
-% xlim([0.5 9.5])
-% xticks(1:9)
-% ylim([0 50])
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
-% xticklabels(operation)
-% grid on
-% ylabel('Avg. number of shifts within cycle')
-% lgd = legend('Hysteresis-band', 'Hysteresis-area', 'Minimum shift');
-% %lgd.Location = 'North';
-% title(lgd,'Shift algorithms')
+all_eff(8,:) = res_eff_grain;
+all_eff(9,:) = res_eff_vineyard;
+
+% Topology
+figure;
+for i=4:-2:2
+    plot_value = max(all_eff(:,marker_DT_full & res_topo == i), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend('wheel near', 'axle near');
+lgd.Location = 'North';
+title(lgd,'Architecture')
+
+% Number of gears
+figure;
+scat = [];
+for i=1:3
+    plot_value = max(all_eff(:,marker_DT_full & res_num_gears == i), [], 2)*100;
+    scat(i) = scatter(1:9, plot_value, 60, 'filled');
+    hold on
+end
+plot_value = max(all_eff(7,marker_DT_full & res_num_gears == 2), [], 2)*100;
+scatter(7, plot_value, 75, [0.8500 0.3250 0.0980], 'filled');
+hold on
+plot_value = max(all_eff(7,marker_DT_full & res_num_gears == 3), [], 2)*100;
+scatter(7, plot_value, 45, [0.9290 0.6940 0.1250], 'filled');
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend(scat, 'one', 'two', 'three');
+lgd.Location = 'North';
+title(lgd,'Number of gears')
+
+% Motor type
+figure;
+string_mot_type = ["PSM", "IM"];
+for i=1:2
+    plot_value = max(all_eff(:,marker_DT_full & res_mot_type == string_mot_type(i)), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend(string_mot_type);
+lgd.Location = 'North';
+title(lgd,'EM type')
+
+% Power
+figure;
+array_power = [0 68, 95, 125, 155];
+for i=1:4
+    plot_value = max(all_eff(:,marker_DT_full & res_mot_pwr < array_power(i+1) & res_mot_pwr >= array_power(i)), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend('55 - 65', '70 - 90', '100 - 120', '130 -150');
+lgd.Location = 'North';
+title(lgd,'Drivetrain power in kW')
+
+% Gear step (phi)
+figure;
+values_phi = [1.3, 1.7, 2.1, 2.5];
+for i=1:4
+    plot_value = max(all_eff(:,marker_DT_full & abs(res_phi - values_phi(i))<0.001), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend(string(values_phi));
+lgd.Location = 'North';
+title(lgd,'Gears step')
+
+% 2WD / 4WD
+figure;
+mark_2WD = res_mot_pwr_f == 0;
+mark_4WD = res_mot_pwr_f > 0;
+mark_WD = [mark_2WD; mark_4WD];
+for i=1:2
+    plot_value = max(all_eff(:,marker_DT_full & mark_WD(i,:)), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend('2WD', '4WD');
+lgd.Location = 'North';
+title(lgd,'Driven axles')
+
+
+% 2WD / 4WD Energy consumption
+figure;
+all_eff(8,:) = res_eff_grain;
+all_eff(9,:) = res_eff_vineyard;
+mark_2WD = res_mot_pwr_f == 0;
+mark_4WD = res_mot_pwr_f > 0;
+mark_WD = [mark_2WD; mark_4WD];
+for i=1:2
+
+for j = 1:9
+    [~, I_max] = max(all_eff(j,marker_DT_full & mark_WD(i,:)), [], 2);
+    res_E_all = res_E(j,marker_DT_full & mark_WD(i,:));
+    plot_value(j) = res_E_all(I_max);
+end
+scatter(1:9, plot_value, 60, 'filled')
+hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+%ylim([65 90])
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Energy consumption in cycle in kWh')
+lgd = legend('2WD', '4WD');
+lgd.Location = 'North';
+title(lgd,'Driven axles')
+
+% Power share rear
+figure;
+vis_pwr_share = res_mot_pwr_r./res_mot_pwr;
+array_pwr_share = [0 0.6, 0.7, 0.8, 0.96];
+for i=1:4
+    plot_value = max(all_eff(:,marker_DT_full & vis_pwr_share < array_pwr_share(i+1) & vis_pwr_share >= array_pwr_share(i)), [], 2)*100;
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend('50 - 59 %', '60 - 69 %', '70 - 79 %', '80 - 95 %');
+lgd.Location = 'North';
+title(lgd,'Power share rear axle')
+
+% Shift algorithm Efficiency
+data = [85.4	47	85.1	40	84.0	0.6	84.8	29
+86.0	33	86.4	27	83.7	1.1	85.4	20
+74.2	11	74.2	6	73.5	1.1	74.0	6
+78.4	47	79.1	43	72.6	1.4	76.7	30
+77.7	17	78.9	15	72.8	1.0	76.5	11
+83.1	25	83.4	23	80.8	0.3	82.4	16
+78.7	30	79.6	26	76.2	0.9	78.2	19
+80.10	36	80.60	31	78.0	1	79.6	23
+76.5	25	77.2	22	74.4	1	76.0	16
+];
+% Extracting the required columns
+plot_max_eff = data(:, [1, 3, 5, 7]);
+plot_num_shifts = data(:, [2, 4, 6, 8]);
+figure;
+for i=1:3
+    plot_value = plot_max_eff(:,i);
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Maximum cycle efficiency in %')
+lgd = legend('Hysteresis-band', 'Hysteresis-area', 'Minimum shift');
+lgd.Location = 'North';
+title(lgd,'Shift algorithms')
+
+% Shift algorithm number of shifts
+figure;
+for i=1:3
+    plot_value = plot_num_shifts(:,i);
+    scatter(1:9, plot_value, 60, 'filled')
+    hold on
+end
+xline(6.5)
+xlim([0.5 9.5])
+xticks(1:9)
+ylim([0 50])
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations ", "Grain\newline farm", " Vineyard\newline& orchard "];
+xticklabels(operation)
+grid on
+ylabel('Avg. number of shifts within cycle')
+lgd = legend('Hysteresis-band', 'Hysteresis-area', 'Minimum shift');
+%lgd.Location = 'North';
+title(lgd,'Shift algorithms')
 
 % Best drivetrain for each operation
-% figure;
-% label = ["110 kW, 2 gears, \newline\phi = 2.5, PSM", "80 kW, 2 gears, \newline\phi = 2.5, PSM", "60 kW, 3 gears, \newline\phi = 2.5, IM", "", "", "", ""];
-% plot_value = max(all_eff(1:7,marker_DT_full), [], 2)*100;
-% scatter(1:7, plot_value, 60, 'filled')
-% text((1:7)+0.3, plot_value+0.02, label)
-% xlim([0.5 7.5])
-% xticks(1:7)
-% ylim([60 90])
-% yticks([60, 65, 70, 75, 80, 85, 90])
-% yticklabels({'0', '65', '70', '75', '80', '85', '90'})
-% operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "      All   \newlinecombined"];
-% xticklabels(operation)
-% grid on
-% ylabel('Max. efficiency within cycle in %')
+figure;
+label = ["110 kW, 2 gears, \newline\phi = 2.5, PSM", "80 kW, 2 gears, \newline\phi = 2.5, PSM", "60 kW, 3 gears, \newline\phi = 2.5, IM", "", "", "", ""];
+plot_value = max(all_eff(1:7,marker_DT_full), [], 2)*100;
+scatter(1:7, plot_value, 60, 'filled')
+text((1:7)+0.3, plot_value+0.02, label)
+xlim([0.5 7.5])
+xticks(1:7)
+ylim([60 90])
+yticks([60, 65, 70, 75, 80, 85, 90])
+yticklabels({'0', '65', '70', '75', '80', '85', '90'})
+operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "      All   \newlinecombined"];
+xticklabels(operation)
+grid on
+ylabel('Max. efficiency within cycle in %')
 
 
 %%
@@ -1214,7 +1402,7 @@ grid on
 
 %%
 %% Gear ratios transmissions
-%%
+% %
 % symbols = ["o", "*"];
 % z = unique(res_topo); 
 % scat = [];
@@ -1247,7 +1435,7 @@ grid on
 results = zeros(1);
 
 % Select here the critrerion to search for
-%[max_eff, I] = max(all_eff(1,marker_DT_full));
+[max_eff, I] = max(all_eff(7,marker_DT_full));
 for i = 1:n_ops+1
 %     [all_eff_sort, I_sort]= sort(all_eff(i,marker_DT_full));
 %     I_sort = flip(I_sort);
@@ -1256,7 +1444,7 @@ for i = 1
     %I = I_sort(i);
     pos = find(marker_DT_full == 1, I);
     %Write results
-    results(1,i) = all_eff(i,pos(end))*100;
+    results(1,i) = all_eff(7,pos(end))*100;
     results(2,i) = res_topo(pos(end));
     results(3,i) = res_mot_pwr_f(pos(end));
     results(5,i) = res_mot_pwr_r(pos(end));
@@ -1272,5 +1460,727 @@ for i = 1
     results(11,i) = m(pos(end));
 end
 end
-results(4,:) = results(5,:) + results(6,:);
+results(4,:) = results(5,:) + results(6,:); %sum of Motor power
 results = results';
+
+
+
+%% Lukas
+    
+% Define possible values for res_mot_type, two_gears, and res_phi
+mot_types = ["PSM", "IM"];
+gears = [1, 2, 3];
+phis = [1.3, 1.7, 2.1, 2.5];
+
+% Loop through all combinations
+for mot_type = mot_types
+    for gear = gears
+        for phi = phis
+            % Generate logical arrays for the current combination
+            mot_type_array = (res_mot_type == mot_type);
+            gear_array = (res_num_gears == gear);
+            phi_array = (res_phi == phi);
+            
+            % Debug: Check the number of true values in each condition
+            fprintf('Motor type: %s, Gears: %d, Gear step: %.1f\n', char(mot_type), gear, phi);
+            fprintf('Number of matching motor types: %d\n', sum(mot_type_array));
+            fprintf('Number of matching gears: %d\n', sum(gear_array));
+            fprintf('Number of matching gear steps: %d\n', sum(phi_array));
+            
+            % Find indices matching the current combination
+            a = res_index(marker_DT_full & mot_type_array & gear_array & phi_array);
+            fprintf('Number of indices found: %d\n\n', length(a)); % Debug: Check number of indices found
+            
+            if isempty(a)
+                continue; % Skip to the next iteration if no indices found
+            end
+
+            result_array = zeros(1, size(res_mot_pwr,2));
+            result_array(a) = 1;
+
+            % Plot results for the current combination
+            figure;
+            array_power = [0 68, 95, 125, 155];
+            plot_colors = ['b', 'r', 'g', 'm']; % Define different colors for different ranges
+            legend_entries = {}; % Initialize an empty cell array for legend entries
+
+            for i = 1:4
+                % Create a logical index for the current power range
+                idx = result_array & res_mot_pwr < array_power(i+1) & res_mot_pwr >= array_power(i);
+
+                % Check if there are any true values in idx
+                if any(idx)
+                    % Select the relevant columns from all_eff
+                    selected_columns = all_eff(:, idx);
+
+                    % Compute the maximum values for the current power range
+                    if ~isempty(selected_columns)
+                        plot_value = max(selected_columns, [], 2) * 100;
+
+                        % Scatter plot the results with a specific color for each range
+                        scatter(1:9, plot_value, 60, 'filled', 'MarkerFaceColor', plot_colors(i));
+
+                        % Add the corresponding legend entry
+                        legend_entries{end+1} = [num2str(array_power(i)), ' - ', num2str(array_power(i+1)), ' kW'];
+                    end
+                end
+
+                hold on;
+            end
+
+            % Additional plot settings
+            xline(6.5);
+            xlim([0.5 9.5]);
+            xticks(1:9);
+            ylim([50 90]);
+            yticks([55, 60, 65, 70, 75, 80, 85, 90]);
+            yticklabels({'55', '60', '65', '70', '75', '80', '85', '90'});
+
+            operation = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "Even split of\newline operations", "Grain\newline farm", "Vineyard\newline& orchard"];
+            xticklabels(operation);
+
+            grid on;
+            ylabel('Maximum cycle efficiency in %');
+
+            % Update the legend with the dynamically created legend entries
+            lgd = legend(legend_entries);
+            lgd.Location = 'North';
+            title(lgd, 'Drivetrain power in kW');
+
+            % Adding a box around the text
+            annotation('textbox', [0.7, 0.8, 0.25, 0.15], 'String', {['Motor type: ', char(mot_type)], ['Gears used: ', num2str(gear)], ['Gear step: ', num2str(phi)]}, ...
+                'FontSize', 10, 'FontWeight', 'bold', 'EdgeColor', 'black');
+
+            % Title for each figure to identify the combination
+            title(['Motor type: ', char(mot_type), ', Gears: ', num2str(gear), ', Gear step: ', num2str(phi)]);
+
+            % Save the figure with a descriptive filename
+            filename = sprintf('MotorType_%s_Gears_%d_GearStep_%.1f.png', char(mot_type), gear, phi);
+            saveas(gcf, filename);
+        end
+    end
+end
+
+
+
+
+%% Boxplot with different combinations
+
+% Define possible values for res_mot_type, res_num_gears, and res_phi
+mot_types = ["PSM", "IM"];
+gears = [1, 2, 3];
+phis = [1.3, 1.7, 2.1, 2.5];
+
+% Initialize storage for the results
+efficiency_data = [];
+combination_labels = {};
+
+% Loop through all combinations
+for mot_type = mot_types
+    for gear = gears
+        for phi = phis
+            % Generate logical arrays for the current combination
+            mot_type_array = (res_mot_type == mot_type);
+            gear_array = (res_num_gears == gear);
+            phi_array = (res_phi == phi);
+            topo_array = (res_topo == 2); % Filter for res_topo == 2
+            
+            % Find indices matching the current combination 
+            a = find(marker_DT_full & mot_type_array & gear_array & phi_array & topo_array);
+            num_indices_found = length(a);
+            fprintf('Motor type: %s, Gears: %d, Gear step: %.1f\n', char(mot_type), gear, phi);
+            fprintf('Number of indices found: %d\n\n', num_indices_found); % Debug: Check number of indices found
+            
+            if isempty(a)
+                continue; % Skip to the next iteration if no indices found
+            end
+            
+            % Select the relevant columns from all_eff
+            selected_columns = all_eff(7, a);
+            plot_value = selected_columns * 100; % Efficiency in percentage
+
+            % Store the results
+            efficiency_data = [efficiency_data; plot_value'];
+            combination_labels = [combination_labels; repmat({sprintf('%s, %d Gears, Phi=%.1f (n=%d)', char(mot_type), gear, phi, num_indices_found)}, length(plot_value), 1)];
+        end
+    end
+end
+
+% Create a boxplot for the combined data
+figure;
+boxplot(efficiency_data, combination_labels, 'Orientation', 'horizontal', 'PlotStyle', 'compact');
+xlabel('Average Efficiency in %');
+title('Distribution of Cycle Efficiency for Different Combinations (Even Split of Operations)');
+grid on;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%% Best drivetrain for each operation (wheel near), based on maximum average efficiency
+% Define possible values for res_mot_type, res_num_gears, and res_phi
+mot_types = ["PSM", "IM"];
+gears = [1, 2, 3];
+phis = [1.3, 1.7, 2.1, 2.5];
+
+% Initialize storage for the results
+best_efficiencies = zeros(7, 1);
+best_labels = strings(7, 1);
+best_indices = zeros(7, 1);  % To store the index of the best drivetrain
+operation_labels = ["Plow", "Cultivator", "Transport", "Mower", "Power Harrow", "Seeder", "All combined"];
+
+% Loop through all combinations and find the best drivetrain for each operation
+for mot_type = mot_types
+    for gear = gears
+        for phi = phis
+            % Generate logical arrays for the current combination
+            mot_type_array = (res_mot_type == mot_type);
+            gear_array = (res_num_gears == gear);
+            phi_array = (res_phi == phi);
+            topo_array = (res_topo == 2); % Filter for res_topo == 2
+
+            % Find indices matching the current combination
+            a = find(marker_DT_full & mot_type_array & gear_array & phi_array & topo_array);
+            
+            if isempty(a)
+                continue; % Skip to the next iteration if no indices found
+            end
+            
+            % Compute the maximum efficiency values for this combination
+            for op = 1:7
+                efficiencies = all_eff(op, a) * 100; % Efficiency in percentage
+                [max_efficiency, max_idx] = max(efficiencies);
+                
+                % Check if we found a new best efficiency for this operation
+                if max_efficiency > best_efficiencies(op)
+                    best_efficiencies(op) = max_efficiency;
+                    best_indices(op) = a(max_idx);  % Store the index of the best drivetrain
+                    motor_power = res_mot_pwr(best_indices(op));
+                    topology = res_topo(best_indices(op));
+                    best_labels(op) = sprintf('%d kW, %d Gears, \\phi=%.1f, %s, Topo: %d', motor_power, gear, phi, char(mot_type), topology);
+                end
+            end
+        end
+    end
+end
+
+% Display the best drivetrain indices and details for each operation
+for op = 1:7
+    fprintf('Operation: %s\n', operation_labels(op));
+    fprintf('Max Efficiency: %.2f%%\n', best_efficiencies(op));
+    fprintf('Best Drivetrain Index: %d\n', best_indices(op));
+    fprintf('Best Drivetrain: %s\n', best_labels(op));
+    fprintf('----------------------------\n');
+end
+
+% Plot the best drivetrain for each operation
+figure;
+scatter(1:7, best_efficiencies, 60, 'filled');
+text((1:7) + 0.3, best_efficiencies + 0.02, best_labels);
+xlim([0.5 7.5]);
+xticks(1:7);
+ylim([60 90]);
+yticks([60, 65, 70, 75, 80, 85, 90]);
+yticklabels({'60', '65', '70', '75', '80', '85', '90'});
+xticklabels(operation_labels);
+grid on;
+ylabel('Max. average efficiency within cycle in %');
+title('Best Drivetrain for Each Operation (Wheel-near)');
+%% Compare best overall efficiency drivetrain with best specific drivetrains
+
+% Calculate efficiency of the "All combined" best drivetrain for each operation
+eff_for_all_operations = zeros(6, 1); % Preallocate for 6 operations
+best_combined_idx = best_indices(7); % Index of the best "All combined" drivetrain
+
+for op = 1:6
+    eff_for_all_operations(op) = all_eff(op, best_combined_idx) * 100; % Efficiency in percentage for each operation
+end
+
+% Plot comparison between specific and combined best drivetrains with clear annotations
+figure('Color', 'w');
+tiledlayout(2, 1); % Create a 2-row layout for the plot and text
+
+% First row: Bar plot for efficiencies
+nexttile;
+hold on;
+
+% Plot the best drivetrain efficiencies for each specific operation
+bar(1:6, best_efficiencies(1:6), 0.4, 'FaceColor', [0.2, 0.6, 0.8]); % Bar plot for specific best drivetrains
+
+% Plot the efficiency of the "All combined" best drivetrain in each operation
+scatter(1:6, eff_for_all_operations, 100, 'r', 'filled'); % Red dots for "all combined" efficiencies
+
+% Add labels and titles
+xticks(1:6);
+xticklabels(operation_labels(1:6));
+xtickangle(45); % Rotate x-tick labels for better readability
+ylim([0 90]);
+yticks([0, 25, 50, 75, 80, 85, 90]);
+
+% Customize y-label and title with larger fonts
+ylabel('Average Efficiency (%)', 'FontSize', 14, 'FontWeight', 'bold');
+title('Comparison of Best Drivetrains: Operation Specific vs. All Operations Combined', 'FontSize', 16, 'FontWeight', 'bold');
+
+% Add a legend for "All Combined"
+legend({'Best Drivetrain (Specific Operation)', 'Best Drivetrain (All Operations Combined)'}, 'Location', 'southeast', 'FontSize', 12);
+
+% Add grid
+grid on;
+hold off;
+
+% Second row: Simulating table with text annotations
+nexttile;
+
+% Hide axes for the table part
+axis off;
+
+% Define table headers
+headers = {'Operation', 'Gears', 'Rear Motor (kW)', 'Front Motor (kW)', 'Gear Step', 'Motor Type'};
+
+% Display the headers in bold
+for h = 1:numel(headers)
+    text(0.1 + (h-1)*0.15, 0.9, headers{h}, 'FontSize', 12, 'FontWeight', 'bold');
+end
+
+% Fill in the drivetrain details for each operation
+for i = 1:6
+    % Extract drivetrain details for each operation
+    operation = operation_labels(i);
+    gears = res_num_gears(best_indices(i));
+    rear_power = res_mot_pwr_r(best_indices(i));
+    front_power = res_mot_pwr_f(best_indices(i));
+    phi_value = res_phi(best_indices(i));
+    motor_type = res_mot_type(best_indices(i));
+    
+    % Display the data in table format
+    text(0.1, 0.9 - i * 0.1, operation, 'FontSize', 12); % Operation
+    text(0.25, 0.9 - i * 0.1, num2str(gears), 'FontSize', 12); % Gears
+    text(0.4, 0.9 - i * 0.1, num2str(rear_power), 'FontSize', 12); % Rear Motor Power
+    text(0.55, 0.9 - i * 0.1, num2str(front_power), 'FontSize', 12); % Front Motor Power
+    text(0.7, 0.9 - i * 0.1, sprintf('%.1f', phi_value), 'FontSize', 12); % Gear step (phi)
+    text(0.85, 0.9 - i * 0.1, motor_type, 'FontSize', 12); % Motor Type
+end
+
+
+% Extract drivetrain details for the "All Combined" configuration
+best_combined_idx = best_indices(7);  % Index of the best "All combined" drivetrain
+
+num_gears_all = res_num_gears(best_combined_idx);  % Gears for all combined
+motor_power_rear_all = res_mot_pwr_r(best_combined_idx);  % Rear motor power for all combined
+motor_power_front_all = res_mot_pwr_f(best_combined_idx);  % Front motor power for all combined
+phi_all = res_phi(best_combined_idx);  % Gear step (phi) for all combined
+motor_type_all = res_mot_type(best_combined_idx);  % Motor type for all combined
+
+
+% Add the "All Combined" drivetrain details
+text(0.1, 0.2, 'All operations combined', 'FontSize', 12, 'FontWeight', 'bold');
+text(0.25, 0.2, num2str(num_gears_all), 'FontSize', 12); % Gears for all combined
+text(0.4, 0.2, num2str(motor_power_rear_all), 'FontSize', 12); % Rear motor for all combined
+text(0.55, 0.2, num2str(motor_power_front_all), 'FontSize', 12); % Front motor for all combined
+text(0.7, 0.2, sprintf('%.1f', phi_all), 'FontSize', 12); % Gear step (phi) for all combined
+text(0.85, 0.2, motor_type_all, 'FontSize', 12); % Motor type for all combined
+
+
+%% Comparison of best cultivator drivetrain to other best drivetrains, based on avg. efficiency
+% Define possible values for res_mot_type, res_num_gears, and res_phi
+mot_types = ["PSM", "IM"];
+gears = [1, 2, 3];
+phis = [1.3, 1.7, 2.1, 2.5];
+
+% Initialize storage for the results
+best_efficiencies = zeros(7, 1);
+best_labels = strings(7, 1);
+best_indices = zeros(7, 1);  % To store the index of the best drivetrain
+operation_labels = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "All combined"];
+
+% Loop through all combinations and find the best drivetrain for each operation
+for mot_type = mot_types
+    for gear = gears
+        for phi = phis
+            % Generate logical arrays for the current combination
+            mot_type_array = (res_mot_type == mot_type);
+            gear_array = (res_num_gears == gear);
+            phi_array = (res_phi == phi);
+            topo_array = (res_topo == 2); % Filter for res_topo == 2
+
+            % Find indices matching the current combination
+            a = find(marker_DT_full & mot_type_array & gear_array & phi_array & topo_array);
+            
+            if isempty(a)
+                continue; % Skip to the next iteration if no indices found
+            end
+            
+            % Compute the maximum efficiency values for this combination
+            for op = 1:7
+                efficiencies = all_eff(op, a) * 100; % Efficiency in percentage
+                [max_efficiency, max_idx] = max(efficiencies);
+                
+                % Check if we found a new best efficiency for this operation
+                if max_efficiency > best_efficiencies(op)
+                    best_efficiencies(op) = max_efficiency;
+                    best_indices(op) = a(max_idx);  % Store the index of the best drivetrain
+                    motor_power = res_mot_pwr(best_indices(op));
+                    topology = res_topo(best_indices(op));
+                    best_labels(op) = sprintf('%d kW, %d Gears, \\phi=%.1f, %s, Topo: %d', motor_power, gear, phi, char(mot_type), topology);
+                end
+            end
+        end
+    end
+end
+
+% Now we have the best drivetrain for each operation. 
+% Compare the best "Cultivator" drivetrain with others.
+
+% Extract the best drivetrain for "Cultivator" (operation index 2)
+best_cultivator_idx = best_indices(2);
+best_cultivator_efficiencies = zeros(7, 1); % To store efficiencies when using the Cultivator drivetrain
+
+% Apply the best "Cultivator" drivetrain to all operations
+for op = 1:7
+    best_cultivator_efficiencies(op) = all_eff(op, best_cultivator_idx) * 100; % Efficiency in percentage
+end
+
+% Plot the comparison
+figure;
+hold on;
+
+% Plot the best efficiency for each operation as points
+scatter(1:7, best_efficiencies, 80, 'filled', 'o', 'DisplayName', 'Best Efficiency per Operation');
+
+% Plot the efficiency of the best "Cultivator" drivetrain applied to each operation as points
+scatter(1:7, best_cultivator_efficiencies, 80, 'filled', 's', 'DisplayName', 'Cultivator Drivetrain Efficiency');
+
+% Annotate the best efficiency points with the configuration details
+for op = 1:7
+    text(op + 0.15, best_efficiencies(op) + 0.5, best_labels(op), 'FontSize', 9);
+end
+
+% Annotate the best "Cultivator" drivetrain efficiency points with the configuration details
+cultivator_label = best_labels(2); % Use the Cultivator's best drivetrain label for all annotations
+for op = 1:7
+    text(op + 0.15, best_cultivator_efficiencies(op) - 1.5, cultivator_label, 'FontSize', 9, 'Color', 'blue');
+end
+
+% Annotate the plot
+xlim([0.5 7.5]);
+xticks(1:7);
+xticklabels(operation_labels);
+ylim([min(min(best_efficiencies), min(best_cultivator_efficiencies)) - 5, max(max(best_efficiencies), max(best_cultivator_efficiencies)) + 5]);
+yticks(60:5:100);
+ylabel('Efficiency (%)');
+title('Comparison of Cultivator Drivetrain with Best Drivetrains for Other Operations');
+legend('Location', 'SouthWest');
+grid on;
+
+% Display best drivetrain details for each operation
+for op = 1:7
+    fprintf('Operation: %s\n', operation_labels(op));
+    fprintf('Best Efficiency: %.2f%%\n', best_efficiencies(op));
+    fprintf('Best Drivetrain: %s\n', best_labels(op));
+    fprintf('Cultivator Drivetrain Efficiency: %.2f%%\n', best_cultivator_efficiencies(op));
+    fprintf('----------------------------\n');
+end
+
+
+
+%% Best drivetrain for each operation (wheel near), based on minimum energy consumption
+% Define possible values for res_mot_type, res_num_gears, and res_phi
+mot_types = ["PSM", "IM"];
+gears = [1, 2, 3];
+phis = [1.3, 1.7, 2.1, 2.5];
+
+% Initialize storage for the results
+best_energies = inf(7, 1); % Initialize with infinity for minimization
+best_labels = strings(7, 1);
+best_indices = zeros(7, 1);  % To store the index of the best drivetrain
+operation_labels = ["Plow", "Cultivator", "Transport", "Mower", "Power\newlineharrow", "Seeder", "All combined"];
+
+% Loop through all combinations and find the best drivetrain for each operation
+for mot_type = mot_types
+    for gear = gears
+        for phi = phis
+            % Generate logical arrays for the current combination
+            mot_type_array = (res_mot_type == mot_type);
+            gear_array = (res_num_gears == gear);
+            phi_array = (res_phi == phi);
+            topo_array = (res_topo == 2); % Filter for res_topo == 2
+
+            % Find indices matching the current combination
+            a = find(marker_DT_full & mot_type_array & gear_array & phi_array & topo_array);
+            
+            if isempty(a)
+                continue; % Skip to the next iteration if no indices found
+            end
+            
+            % Compute the minimum energy usage values for this combination
+            for op = 1:7
+                energies = res_E(op, a); % Energy usage
+                [min_energy, min_idx] = min(energies);
+                
+                % Check if we found a new minimum energy usage for this operation
+                if min_energy < best_energies(op)
+                    best_energies(op) = min_energy;
+                    best_indices(op) = a(min_idx);  % Store the index of the best drivetrain
+                    motor_power = res_mot_pwr(best_indices(op));
+                    topology = res_topo(best_indices(op));
+                    best_labels(op) = sprintf('%d kW, %d Gears, \\phi=%.1f, %s, Topo: %d', motor_power, gear, phi, char(mot_type), topology);
+                end
+            end
+        end
+    end
+end
+
+% Display the best drivetrain indices and details for each operation
+for op = 1:7
+    fprintf('Operation: %s\n', operation_labels(op));
+    fprintf('Min Energy Usage: %.2f\n', best_energies(op));  % Energy usage value
+    fprintf('Best Drivetrain Index: %d\n', best_indices(op));
+    fprintf('Best Drivetrain: %s\n', best_labels(op));
+    fprintf('----------------------------\n');
+end
+
+% Plot the best drivetrain for each operation
+figure;
+scatter(1:7, best_energies, 60, 'filled')
+text((1:7) + 0.3, best_energies + 0.02, best_labels)
+xlim([0.5 7.5])
+xticks(1:7)
+ylim([min(best_energies)*0.9 max(best_energies)*1.1]) % Adjust y-axis limits based on the energy values
+yticks(linspace(min(best_energies), max(best_energies), 7)) % Adjust y-ticks based on the energy values
+yticklabels(compose('%.2f', yticks)) % Format the y-tick labels to 2 decimal places
+xticklabels(operation_labels)
+grid on
+ylabel('Min. Energy Usage within cycle')
+title('Best Drivetrain for Each Operation (Wheel-near)')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%% Find out impact of different Factors on mean Efficiency
+
+% Filter drivetrains to include only those where marker_DT_full is true
+valid_DT_indices = find(marker_DT_full);
+valid_all_eff = all_eff(:, valid_DT_indices);
+
+% Define factors and their corresponding values
+factors = {'Motor Power Rear', 'Motor Power Front', 'Gear Step', 'Number of Gears', 'Topology'};
+num_factors = length(factors);
+
+% Preallocate arrays for min/max average efficiency values
+min_efficiency = zeros(num_factors, 1);
+max_efficiency = zeros(num_factors, 1);
+
+% Calculate min/max average efficiency for each factor
+for i = 1:num_factors
+    switch factors{i}
+%         case 'Motor Type'
+%             unique_mottypes = unique(mot_type(valid_DT_indices));
+%             group_mottypes = arrayfun(@(type) mean(valid_all_eff(7, res_mot_type(valid_DT_indices) == type)), unique_mottypes);
+        case 'Motor Power Rear'
+            unique_powers = unique(res_mot_pwr_r(valid_DT_indices));
+            group_efficiencies = arrayfun(@(pwr) mean(valid_all_eff(7, res_mot_pwr_r(valid_DT_indices) == pwr)), unique_powers);
+        case 'Motor Power Front'
+            unique_powers = unique(res_mot_pwr_f(valid_DT_indices));
+            group_efficiencies = arrayfun(@(pwr) mean(valid_all_eff(7, res_mot_pwr_f(valid_DT_indices) == pwr)), unique_powers);
+        case 'Gear Step'
+            unique_steps = unique(res_phi(valid_DT_indices));
+            group_efficiencies = arrayfun(@(step) mean(valid_all_eff(7, res_phi(valid_DT_indices) == step)), unique_steps);
+        case 'Number of Gears'
+            unique_gears = unique(res_num_gears(valid_DT_indices));
+            group_efficiencies = arrayfun(@(gears) mean(valid_all_eff(7, res_num_gears(valid_DT_indices) == gears)), unique_gears);
+        case 'Topology'
+            unique_topos = unique(res_topo(valid_DT_indices));
+            group_efficiencies = arrayfun(@(topo) mean(valid_all_eff(7, res_topo(valid_DT_indices) == topo)), unique_topos);
+%         case 'Shift Algorithm'
+%             % Combine shifts for rear and front, ensure they are vectors of the same length
+%             valid_shifts_r = res_num_shifts_r(valid_DT_indices);
+%             valid_shifts_f = res_num_shifts_f(valid_DT_indices);
+%             
+%             % Ensure both vectors are column vectors
+%             valid_shifts_r = valid_shifts_r(:);
+%             valid_shifts_f = valid_shifts_f(:);
+%             
+%             % Combine rear and front shifts into a matrix for comparison
+%             combined_shifts = [valid_shifts_r, valid_shifts_f];
+%             
+%             % Find unique rows in the combined shift matrix
+%             [unique_shifts, ~, ic] = unique(combined_shifts, 'rows');
+%             
+%             % Calculate group efficiencies for each unique shift combination
+%             group_efficiencies = arrayfun(@(i) mean(valid_all_eff(7, ic == i)), 1:size(unique_shifts, 1));
+    
+        end
+    
+    % Determine the min and max efficiency for each factor
+    min_efficiency(i) = min(group_efficiencies);
+    max_efficiency(i) = max(group_efficiencies);
+end
+
+% Calculate the range (sensitivity) for each factor
+efficiency_range = max_efficiency - min_efficiency;
+
+% Sort the factors by their sensitivity
+[sorted_range, sorted_idx] = sort(efficiency_range, 'descend');
+sorted_factors = factors(sorted_idx);
+
+% Create the tornado diagram
+figure;
+barh(sorted_range);
+set(gca, 'yticklabel', sorted_factors, 'YDir', 'reverse');
+xlabel('Change in Average Efficiency');
+title('Impact of Factors Affecting Average Efficiency (Even Split of Operations, Only Valid Drivetrains)');
+grid on;
+
+
+
+%% Find out at what boundaries 2 gears and 3 gears are needed; for strong motors one gear is sufficient, use of minimum Energy
+
+valid_mot_pwr = res_mot_pwr(marker_DT_full&res_topo==2);
+valid_num_gears = res_num_gears(marker_DT_full&res_topo==2);
+valid_energy_usage = res_E(7, marker_DT_full&res_topo==2);
+
+% Combine motor power and number of gears into one matrix
+combined_data = [valid_mot_pwr(:), valid_num_gears(:)];
+            
+% Find unique combinations of motor power and number of gears
+[unique_combinations, ~, idx] = unique(combined_data, 'rows');
+
+% Use accumarray to find the minimum energy usage for each unique combination
+min_energy_usage = accumarray(idx, valid_energy_usage(:), [], @min);
+
+% Display the unique combinations along with the respective minimal energy usage
+disp('Motor Power (kW)  Number of Gears  Minimum Energy Usage');
+disp([unique_combinations, min_energy_usage]);
+
+
+% Extracting the motor power and number of gears from the unique combinations
+motor_power = unique_combinations(:, 1);
+num_gears = unique_combinations(:, 2);
+
+% Create a 2D scatter plot
+figure;
+hold on; % Allow multiple plots in the same figure
+
+% Define different markers for each number of gears
+marker_types = {'o', 's', '^'}; % circle, square, and triangle markers
+unique_gears = unique(num_gears); % Get the unique number of gears
+colors = lines(length(unique_gears)); % Generate distinct colors for each number of gears
+
+% Plot data for each unique number of gears
+for i = 1:length(unique_gears)
+    % Filter data for the current gear
+    gear_filter = num_gears == unique_gears(i);
+    
+    % Plot the data for this gear
+    scatter(motor_power(gear_filter), min_energy_usage(gear_filter), 75, ...
+        'Marker', marker_types{i}, 'MarkerEdgeColor', colors(i,:), ...
+        'MarkerFaceColor', colors(i,:), 'DisplayName', ['Gears: ', num2str(unique_gears(i))]);
+end
+
+% Add labels and title
+xlabel('Motor Power (kW)', 'FontSize', 14, 'FontWeight', 'bold');
+ylabel('Minimum Energy Usage (kWh)', 'FontSize', 14, 'FontWeight', 'bold');
+title('Minimum Energy Usage by Motor Power and Number of Gears (Axle-Near)', 'FontSize', 14, 'FontWeight', 'bold');
+
+% Add grid lines
+grid on;
+
+% Add a legend
+legend('Location', 'northeastoutside');
+
+% Customize the figure 
+set(gca, 'FontSize', 12, 'LineWidth', 1.5); % Adjust the font size and axis line width
+hold off;
+
+%% Find out at what boundaries 2 gears and 3 gears are needed; for strong motors one gear is sufficient, use of maximum average Efficiency
+
+% Filter data for valid conditions
+valid_mot_pwr = res_mot_pwr(marker_DT_full & res_topo == 2);
+valid_num_gears = res_num_gears(marker_DT_full & res_topo == 2);
+valid_efficiency = all_eff(7, marker_DT_full & res_topo == 2);  % Energy efficiency values
+
+% Combine motor power and number of gears into one matrix
+combined_data = [valid_mot_pwr(:), valid_num_gears(:)];
+            
+% Find unique combinations of motor power and number of gears
+[unique_combinations, ~, idx] = unique(combined_data, 'rows');
+
+% Use accumarray to find the maximum efficiency for each unique combination
+max_efficiency = accumarray(idx, valid_efficiency(:), [], @max);
+
+% Display the unique combinations along with the respective maximum efficiency
+disp('Motor Power (kW)  Number of Gears  Maximum Energy Efficiency');
+disp([unique_combinations, max_efficiency]);
+
+% Extracting the motor power and number of gears from the unique combinations
+motor_power = unique_combinations(:, 1);
+num_gears = unique_combinations(:, 2);
+
+% Create a 2D scatter plot
+figure;
+hold on; % Allow multiple plots in the same figure
+
+% Define different markers for each number of gears
+marker_types = {'o', 's', '^'}; % circle, square, and triangle markers
+unique_gears = unique(num_gears); % Get the unique number of gears
+colors = lines(length(unique_gears)); % Generate distinct colors for each number of gears
+
+% Plot data for each unique number of gears
+for i = 1:length(unique_gears)
+    % Filter data for the current gear
+    gear_filter = num_gears == unique_gears(i);
+    
+    % Plot the data for this gear
+    scatter(motor_power(gear_filter), max_efficiency(gear_filter), 75, ...
+        'Marker', marker_types{i}, 'MarkerEdgeColor', colors(i,:), ...
+        'MarkerFaceColor', colors(i,:), 'DisplayName', ['Gears: ', num2str(unique_gears(i))]);
+end
+
+% Add labels and title
+xlabel('Sum of Motor Power (kW)', 'FontSize', 14, 'FontWeight', 'bold');
+ylabel('Maximum Energy Efficiency (%)', 'FontSize', 14, 'FontWeight', 'bold');
+title('Maximum Energy Efficiency by Motor Power and Number of Gears (Axle-Near)', 'FontSize', 14, 'FontWeight', 'bold');
+
+% Add grid lines
+grid on;
+
+% Add a legend
+legend('Location', 'northeastoutside');
+
+% Customize the figure 
+set(gca, 'FontSize', 12, 'LineWidth', 1.5); % Adjust the font size and axis line width
+hold off;
+
