@@ -1,4 +1,4 @@
- function [mot_load, eff_DT_cycle, gear_select, stop, num_shifts] = Drivetrain_with_shift(T_load, n_load, ratio_FD, TM, topo, shift_map)
+ function [mot_load, eff_DT_cycle, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_load, n_load, ratio_FD, TM, topo, shift_map)
 
 % This function simulates the drivetrain in the "driving process". The
 % drivetrain already needs to be designed. Every time stamp of the load
@@ -9,7 +9,8 @@
 
 % Simon Mailhammer
 % 25.01.2024
-
+% Updated by Lukas Mayr
+% 06.09.2024
 
 
 % Create empty matrices
@@ -101,6 +102,7 @@ if stop == 1
     gear_select = 0;
     shift_map = 0;
     num_shifts = 0;
+    eff_DT_weighted = 0;
     return
 end
 
@@ -118,7 +120,11 @@ for i = 2:length(gear_select)
 end
 
 %% Calculate motor power & energy at every time step
-mot_load.P = mot_load.T.* mot_load.n*2*pi/(60*1000); 
+mot_load.P = mot_load.T.* mot_load.n*2*pi/(60*1000); % This is actually the power taken out of the Battery
 
-mot_load.E = sum(mot_load.P .* topo/2)/3600;
+mot_load.E = sum(mot_load.P .* topo/2)/3600; % This is actually the energy taken out of the Battery
+
+%% Calculate weighted efficiency (efficiency weighted with used Power)
+    motor_power = mot_load.P(:);
+    eff_DT_weighted = sum(eff_DT_cycle.* motor_power) / sum(motor_power);
 end

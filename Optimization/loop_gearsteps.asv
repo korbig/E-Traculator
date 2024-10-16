@@ -1,0 +1,32 @@
+% Fixed parameters
+Motor_Power_Rear = 60;  % kW
+Motor_Power_Front = 30; % kW
+
+% Objective function to minimize
+objectiveFunction = @(x) calculate_Energy('PSM', Motor_Power_Rear, Motor_Power_Front, round(x(1)), x(2));
+
+% Define the number of variables to optimize
+nvars = 2;
+
+% Set lower and upper bounds for the variables
+% x(1) will be the number of gears (1 to 3)
+% x(2) will be the gear step (1 to 3)
+lb = [3, 2];  % Lower bounds
+ub = [3, 3];  % Upper bounds
+
+% Define options for the genetic algorithm
+options = optimoptions('ga', ...
+    'PopulationSize', 50, ...        % Smaller population size for quicker testing
+    'MaxGenerations', 20, ...        % Limit the number of generations for testing
+    'CrossoverFraction', 0.8, ...    % Crossover rate
+    'EliteCount', 2, ...             % Elite count
+    'Display', 'iter', ...           % Display iteration information
+    'UseParallel', true);            % Set to false if you do not have Parallel Computing Toolbox
+
+% Run the genetic algorithm
+[x_opt, fval] = ga(objectiveFunction, nvars, [], [], [], [], lb, ub, [], options);
+
+% Display the optimal parameters and the minimum energy consumption
+fprintf('Optimal Number of Gears: %d\n', round(x_opt(1)));
+fprintf('Optimal Gear Step: %.2f\n', x_opt(2));
+fprintf('Minimum Energy Consumption: %.2f kWh\n', fval);

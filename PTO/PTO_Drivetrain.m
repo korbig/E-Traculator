@@ -42,7 +42,8 @@ eff_n = eff_n_min:(eff_n_max-eff_n_min)/(n_grid-1):eff_n_max;
 eff_n = fliplr(eff_n);
 
 %efficiency depending on torque
-load('..\MY_MODEL\Drivetrain\Transmission_Design_Seeger,_Eroglu_&_Krapf\90_Bibliothek_Koch\LIB\Gearbox\Multi_Stage_Multi_Gear_Transmission\DATA\MSMGT_Eff_Load.mat');
+
+load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Drivetrain\Transmission_Design_Seeger,_Eroglu_&_Krapf\90_Bibliothek_Koch\LIB\Gearbox\Multi_Stage_Multi_Gear_Transmission\DATA\MSMGT_Eff_Load.mat');
 eff_T = interp1(1:length(Eff_Load),Eff_Load,1:length(Eff_Load)/T_grid:length(Eff_Load));
 
 %overall transmission efficiency
@@ -91,7 +92,7 @@ for j=1:b   % for all time stamps of cycle (none of the cycles has a zero power 
         stop = 1;
         break
     end
-    mot_load.T(j) = T_load(j) / (TM_PTO.i * eff);  % Calculate load torque at motor side (go through transmission with load)
+    mot_load.T(j) = T_load(j) / (TM_PTO.i * eff);  % Calculate load torque at motor side (go through transmission with load), /Lukas: contains the efficiency of Inverter and Motor, therefore can be used for calculation of Energy of whole Powertrain
     mot_load.n(j) = n_load(j) * TM_PTO.i;  % Calculate load speed at motor side (go through transmission with load)
     eff_DT(j) = eff;  % safe efficiency in current timestamp
 end

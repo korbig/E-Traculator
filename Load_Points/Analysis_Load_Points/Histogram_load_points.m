@@ -5,8 +5,8 @@ all_cycles.power = [];
 all_cycles.traction_power = [];
 %all_cycles.PTO_torque = [];
 
-operation = ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
-%operation = ["Mower", "PowerHarrow", "Seeder"];
+%operation = ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
+operation = ["Plow"];
 for cyc = 1:length(operation)  
     [cycle] = load_cycle(operation(cyc));  % for all cycles
     all_cycles.speed = [all_cycles.speed, cycle.speed'];
@@ -16,7 +16,109 @@ for cyc = 1:length(operation)
     %all_cycles.PTO_torque = [all_cycles.PTO_torque, cycle.PTO_torque'];
 end
 
-numBins = 40;
+
+
+%% Plot power density (Lukas)
+% Create a figure for the plot
+figure;
+
+% Define bin edges for each kW
+min_power = floor(min(all_cycles.power));
+max_power = ceil(max(all_cycles.power));
+bin_edges = min_power:max_power;
+
+% Plot the histogram with probability density normalization
+histogram(all_cycles.power, 'BinEdges', bin_edges, 'Normalization', 'pdf');
+hold on;
+
+% Calculate and plot the Kernel density estimation (smooth PDF)
+
+[f, xi] = ksdensity(all_cycles.power, 'Support', [min_power max_power]);
+
+plot(xi, f, 'LineWidth', 2);
+
+% Label the axes
+xlabel('Power (kW)');
+ylabel('Probability Density');
+title('Probability Density Function of Power Usage');
+
+% Add a legend
+legend('Histogram', 'Probability Density Estimation');
+
+% Display the grid
+grid on;
+
+% Hold off to stop adding elements to the current plot
+hold off;
+
+
+%% Plot Power Density for a specified Operation Mix (Grain Farm ...)
+
+% Define the share of each operation (in percentage)
+operation_share = [0.3, 0.25, 0.2, 0, 0.05, 0.2];  % [Plow, Cultivator, Transport, Mower, PowerHarrow, Seeder]
+%operation_share = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
+
+% Normalize the shares to ensure they sum up to 1
+operation_share = operation_share / sum(operation_share);
+
+% Initialize weighted power data
+weighted_power = [];
+
+% Combine and weight the power data based on the specified shares
+for cyc = 1:length(operation)
+    % Repeat each power value according to its corresponding share
+    weighted_power = [weighted_power, repmat(all_cycles.power(1:length(cycle.power)), 1, round(operation_share(cyc) * 100))];
+end
+
+% Plot power density for the specified combination of operations
+% Create a figure for the plot
+figure;
+
+% Define bin edges for each kW
+min_power = floor(min(weighted_power));
+max_power = ceil(max(weighted_power));
+bin_edges = min_power:max_power;
+
+% Plot the histogram with probability density normalization
+histogram(weighted_power, 'BinEdges', bin_edges, 'Normalization', 'pdf');
+hold on;
+
+% Calculate and plot the Kernel density estimation (smooth PDF)
+[f, xi] = ksdensity(weighted_power, 'Support', [min_power max_power]);
+
+plot(xi, f, 'LineWidth', 2);
+
+% Label the axes
+xlabel('Power (kW)');
+ylabel('Probability Density');
+title('Probability Density Function of Power Usage for Specified Operation Mix');
+
+% Add a legend
+legend('Histogram', 'Probability Density Estimation');
+
+% Display the grid
+grid on;
+
+% Hold off to stop adding elements to the current plot
+hold off;
+
+
+
+
+
+
+
+
+%%
+
+
+
+
+
+figure
+
+
+numBins = 50;
 edg_speed = linspace(0, 40, numBins);
 edg_force = linspace(0, 35, numBins);
 edg_power = linspace(0, 50, numBins);
@@ -30,7 +132,7 @@ frq_force = h_force.Values;
 frq_force(1) = 0;
 h_power = histogram(all_cycles.power, edg_power);
 frq_power = h_power.Values;
-frq_power(1) = 0;
+%frq_power(1) = 0;
 h_traction_power = histogram(all_cycles.traction_power, edg_traction_power);
 frq_traction_power = h_traction_power.Values;
 frq_traction_power(1) = 0;

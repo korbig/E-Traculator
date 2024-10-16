@@ -13,9 +13,9 @@ else
 end
 
 if mot_type == "PSM"
-    load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Motor_Models\Scaled_Eff_Maps\PSM\PSM_' + string(power) + '_3000_12000_320.mat')
+    load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Scaled_Eff_Maps\PSM\PSM_' + string(power) + '_3000_12000_320.mat')
 else if mot_type == "IM"
-    load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Motor_Models\Scaled_Eff_Maps\IM\IM_' + string(power) + '_3000_12000_320.mat')
+    load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Scaled_Eff_Maps\IM\IM_' + string(power) + '_3000_12000_320.mat')
     end
 end     
 

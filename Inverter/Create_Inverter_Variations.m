@@ -12,12 +12,12 @@
 
 
 %% Load the inverter base dataset
-load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Inverter\Inverter_from_Sim_IGBT.mat');
+load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Inverter\Inverter_from_Sim_IGBT.mat');
 
 %% !!!
 %% Define the inverter (motor) sizes  
 % Define here the range of the motor power in kW including the step size.  
-P_requ = 2.5:2.5:150;
+P_requ = 2.5:2.5:250;
 %% !!!
 
 
@@ -60,5 +60,5 @@ for k = 1:length(P_requ)
     
     
     %% Save efficiency map of inverter
-    save(['E:\Uni\Master´s Thesis\Working\MY_MODEL\Inverter\Datasets\Inverter_' + string(P_requ(k)) + '_' + string(mot.type) + '.mat'],'inverter'); %
+    save(['C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Inverter\Datasets\Inverter_' + string(P_requ(k)) + '_' + string(mot.type) + '.mat'],'inverter'); %
 end

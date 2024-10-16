@@ -10,8 +10,11 @@
 
 % Simon Mailhammer
 % 25.01.2024
+% Updated by Lukas Mayr
+% 05.07.2024
 
 %% Initialization
+addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
 clear all
 DT_num = 1;  % Start the counter to monitor how many individual drivetrains have been simulated
 
@@ -62,7 +65,7 @@ motor_types = ["PSM", "IM"];
 gear_step = 1.3 : 0.4 : 2.5;  
 
 for mot_type = motor_types(1:2)  % variate motor type according to definition above
-for topo = 2:2:4  % variate architecture: 2 motors (axle individual), 4 motors (wheel individual)
+for topo = 2:2:4  % variate architecture: 2 motors (axle individual), 4 motors (wheel individual) 2:2:4
 for mot_pwr_r = 10:2.5:150  % variate rear motor power
 for mot_pwr_f = 0:2.5:75  % variate front motor power
 mot_pwr = (mot_pwr_r + mot_pwr_f) * topo/2;
@@ -143,11 +146,13 @@ for cyc = 1:length(operation)
     n_f_load = cycle.speed * 60 /(3.6 * 2 * pi * tire_diam_f/2);
     
     %Call drivetrain function with gear shift algorithm rear
-    [motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r);
+    [motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r, eff_DT_r_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r);
+    
+
     
     % Call drivetrain function with gear shift front (if 4WD)
     if mot_pwr_f > 0
-        [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f);
+        [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_f_weighted] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f);
     else
         stop_f = 0;
     end
@@ -166,7 +171,9 @@ if any(isnan(motor_load_r.E(1))) == false && any(isnan(motor_load_f.E(1))) == fa
     DB_mot_prop_r = [DB_mot_prop_r, [motor_r.pwr, motor_r.dim_m, motor_r.dim_V, motor_r.dim_L, motor_r.dim_d, motor_r.C]'];
     DB_inv_prop_r = [DB_inv_prop_r, [inverter_r.m, inverter_r.C]'];
     DB_split_r_f = [DB_split_r_f, split_r_f];
-    DB_eff_r = [DB_eff_r, mean(eff_DT_r(eff_DT_r > 0))];
+    % DB_eff_r = [DB_eff_r, mean(eff_DT_r(eff_DT_r > 0))]; %this value does not
+    % contain information about the delivered power
+    DB_eff_r = [DB_eff_r, eff_DT_r_weighted]; % new value
     DB_numb_gears = [DB_numb_gears, n_i];
     DB_topo = [DB_topo, topo];
     DB_TM_prop_r = [DB_TM_prop_r [TM_r.i2, TM_r.dim_m, TM_r.dim_V, TM_r.dim_L, TM_r.dim_d1, TM_r.dim_d2, TM_r.dim_x, TM_r.C]'];
@@ -199,7 +206,9 @@ if any(isnan(motor_load_r.E(1))) == false && any(isnan(motor_load_f.E(1))) == fa
     else
         DB_mot_prop_f = [DB_mot_prop_f, [motor_f.pwr, motor_f.dim_m, motor_f.dim_V, motor_f.dim_L, motor_f.dim_d, motor_f.C]'];
         DB_inv_prop_f = [DB_inv_prop_f, [inverter_f.m, inverter_f.C]'];
-        DB_eff_f = [DB_eff_f, mean(eff_DT_f(eff_DT_f > 0))];
+        %DB_eff_f = [DB_eff_f, mean(eff_DT_f(eff_DT_f > 0))]; %this value does not
+         % contain information about the delivered power
+        DB_eff_f = [DB_eff_f, eff_DT_f_weighted]; %corrected efficiency value
         DB_TM_prop_f = [DB_TM_prop_f [TM_f.i2, TM_f.dim_m, TM_f.dim_V, TM_f.dim_L, TM_f.dim_d1, TM_f.dim_d2, TM_f.dim_x, TM_f.C]'];
         DB_E_f = [DB_E_f, motor_load_f.E];
         DB_gear_ratio_f = [DB_gear_ratio_f, TM_f_temp.i'];

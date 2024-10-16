@@ -68,7 +68,7 @@ eff_n = eff_n_min:(eff_n_max-eff_n_min)/(n_grid-1):eff_n_max;
 eff_n = fliplr(eff_n);
 
 %efficiency depending on torque
-load('..\MY_MODEL\Drivetrain\Transmission_Design_Seeger,_Eroglu_&_Krapf\90_Bibliothek_Koch\LIB\Gearbox\Multi_Stage_Multi_Gear_Transmission\DATA\MSMGT_Eff_Load.mat');
+load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Drivetrain\Transmission_Design_Seeger,_Eroglu_&_Krapf\90_Bibliothek_Koch\LIB\Gearbox\Multi_Stage_Multi_Gear_Transmission\DATA\MSMGT_Eff_Load.mat');
 eff_T = interp1(1:length(Eff_Load),Eff_Load,1:length(Eff_Load)/T_grid:length(Eff_Load));
 
 %overall efficiency

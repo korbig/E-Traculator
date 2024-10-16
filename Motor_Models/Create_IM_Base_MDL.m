@@ -1,5 +1,5 @@
 
-load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Motor_Models\Machine_Base_Maps\ASM_MDL.mat')
+load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Machine_Base_Maps\ASM_MDL.mat')
 
 n = LDS_Lorenzo.n(1,:);
 n0 = 4550;

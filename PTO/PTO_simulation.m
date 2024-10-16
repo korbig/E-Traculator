@@ -12,8 +12,8 @@
 % Define all cycles that should be simulated
 
 % Possible cycles with PTO: Mower, PowerHarrow, Seeder
-operation = ["Mower", "PowerHarrow", "Seeder"];
-
+%operation = ["Mower", "PowerHarrow", "Seeder"];
+operation = ["PowerHarrow"];
 %%  Define solution space
 % If this script is called from another function where the solution space
 % is already defined, the following needs to be uncommented.

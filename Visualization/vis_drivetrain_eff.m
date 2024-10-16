@@ -5,7 +5,7 @@ function [] = vis_drivetrain_eff(mot, TM, side)
     contourf(mot.n, mot.T, TM.eff_DT(:,:,1), Plot_Label_Vektor_eta)
     xlabel('Motor speed in rpm');
     ylabel('Motor torque in Nm');
-    %title('Drivetrain efficiency ' + string(side) + ' (' + string(mot.pwr) + ' kW)');
+    title('Drivetrain efficiency ' + string(side) + ' (' + string(mot.pwr) + ' kW)');
     colormap(jet)
     colorbar;
     hold on
