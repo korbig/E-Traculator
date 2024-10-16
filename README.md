@@ -36,7 +36,7 @@ Helpful GIT Commands:
       - **Shaft_calculation.m** - Script to perform shaft strength and dynamics
   - **Drivetrain_with_shift.m** - Script to simulate an electrified drivetrain with a shifting transmission.
 ## Usage
-
+Use `Run_simulation.m` to simulate all feasilble variants and `Single_Calculation.m` to calculate specific variants. 
 ## Workflow
 We follow a Feature Branch Workflow for version control.
 ![Bildschirmfoto 2024-10-16 um 13 58 44](https://github.com/user-attachments/assets/a54061e3-f95e-4796-bca6-b78ae52b5717)
