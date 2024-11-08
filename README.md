@@ -52,7 +52,7 @@ Email: korbinian.goetz@tum.de <br>
 User Name: korbig <br>
 
 **Lukas Mayr** <br>
-Email:  <br>
+Email:  L.Mayr@tum.de <br>
 User Name: MayrLukas <br>
 
 **Markus Pointner** <br>
