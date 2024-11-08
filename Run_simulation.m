@@ -66,8 +66,8 @@ gear_step = 1.3 : 0.4 : 2.5;
 
 for mot_type = motor_types(1:2)  % variate motor type according to definition above
 for topo = 2:2:4  % variate architecture: 2 motors (axle individual), 4 motors (wheel individual) 2:2:4
-for mot_pwr_r = 10:2.5:150  % variate rear motor power
-for mot_pwr_f = 0:2.5:75  % variate front motor power
+for mot_pwr_r = 40:5:150  % variate rear motor power
+for mot_pwr_f = 5:5:75  % variate front motor power
 mot_pwr = (mot_pwr_r + mot_pwr_f) * topo/2;
 if (mot_pwr >= 40 && mot_pwr <= 150 && mot_pwr_f <= mot_pwr_r)  % limit to 40 <= P <= 150 kW, motor in front not bigger than in rear
 if (mot_pwr < 70) || (mot_pwr >= 70 && mod(mot_pwr,10) == 0)  % if motor power > 70 kW only simulate less variants (only in steps of 10 kW)

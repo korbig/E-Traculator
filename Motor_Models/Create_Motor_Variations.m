@@ -11,10 +11,10 @@
 %% Select which base machine should be scaled 
 % Only one of the following lines can  be active
 
-load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Machine_Base_Maps\BASE_PSM_075_4800_12000_360_BMW_i3.mat');
+%load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Machine_Base_Maps\BASE_PSM_075_4800_12000_360_BMW_i3.mat');
 %load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Motor_Models\Machine_Base_Maps\BASE_IM_070_4200_12000_360_Lindinger.mat');
 %load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Motor_Models\Machine_Base_Maps\BASE_IM_160_4550_12000_400_MDL.mat');
-%load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Machine_Base_Maps\BASE_PSM_ID3.mat')
+load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Motor_Models\Machine_Base_Maps\BASE_PSM_150_4400_14000_360_VW_ID3.mat');
 
 BASE_MOT = motor;
 
@@ -42,18 +42,19 @@ for i = 1:length(P_requ)
         mot.n = motor.eff_n_mot*60/(2*pi);
         mot.T_max = motor.T_max_mot;
         
-        % Adjust motor power curve
-        mot.T_max(35:106) = mot.T_max(29:100);
-        mot.T_max(29:34) = mot.T_max(28);
-        mot.T_max = mot.T_max(1:100);
-        for k = 1:60
-            for j = 34:100
-                if (mot.T(k) * mot.n(j) *2*pi / (60 * 1000)) > mot.n(j) * mot.T_max(j) *(2*pi)/(60*1000)
-                    mot.eff(k,j) = NaN;
-                end
-            end
-        end
-        mot.eff(:,1) = 0.01;
+%         % Adjust motor power curve, needed for BMW i3, not needed for VW
+%         ID.3
+%         mot.T_max(35:106) = mot.T_max(29:100);
+%         mot.T_max(29:34) = mot.T_max(28);
+%         mot.T_max = mot.T_max(1:100);
+%         for k = 1:60
+%             for j = 34:100
+%                 if (mot.T(k) * mot.n(j) *2*pi / (60 * 1000)) > mot.n(j) * mot.T_max(j) *(2*pi)/(60*1000)
+%                     mot.eff(k,j) = NaN;
+%                 end
+%             end
+%         end
+%         mot.eff(:,1) = 0.01;
     
     % For IM here
     else   % mot.type == "IM"

@@ -655,6 +655,128 @@ grid on;
 legend(legendHandles, configurations, 'Location', 'Best');
 hold off; % Release the plot hold
 
+%% Improved plot for paper
+
+figure;
+
+
+configurations = {'Transport', 'Mower', 'Power Harrow', 'Seeder'}; 
+colors = {[0, 101/255, 189/255], [227/255,114/255,34/255], [162/255,173/255,0], [0.5, 0, 0.5]};  % Update colors to blue, green, orange, and a purple color for visibility
+lineStyles = {'-', '--', ':', '-.'};  % Update line styles for remaining configurations
+hatchStyles = {'single', 'single', 'single', 'single'};  % Hatching styles for remaining configurations
+hatchAngle = {30, -30, 45, -45};  % Hatch angles for remaining configurations
+hatchDensity = 10;  % Lower value -> more spacing 
+
+% Initialize an array to store the dummy handles for the legend
+legendHandles = gobjects(1, length(configurations));
+
+% Indices corresponding to the remaining configurations
+remaining_indices = [3, 4, 5, 6];  
+
+% Loop through each remaining configuration
+for idx = 1:length(remaining_indices)
+    i = remaining_indices(idx);  % Get the corresponding index from the full data
+    
+    % Step 1: Find the valid configurations
+    valid_config = all_eff(i, :) > 0;
+    valid_motor_power = res_mot_pwr(valid_config);
+    valid_num_gears = res_num_gears(valid_config);
+    
+    % Step 2: Create a polygon around the points using the convex hull
+    k = convhull(valid_motor_power, valid_num_gears);
+    
+    % Step 3: Create a patch for the polygon
+    patchHandle = patch(valid_motor_power(k), valid_num_gears(k), colors{idx}, ...
+        'FaceAlpha', 0.0, 'EdgeColor', colors{idx}, 'LineStyle', lineStyles{idx}, 'LineWidth', 2);
+    hold on;  % Keep the current plot
+    
+    % Step 4: Apply the hatchfill2 function to the patch
+    hatchfill2(patchHandle, hatchStyles{idx}, 'HatchAngle', hatchAngle{idx}, 'HatchDensity', hatchDensity, 'HatchLineWidth', 1);
+    
+    % Step 5: Create a dummy plot handle for the legend (an invisible line)
+    legendHandles(idx) = plot(NaN, NaN, 'Color', colors{idx}, 'LineWidth', 2, 'LineStyle', lineStyles{idx});
+end
+
+% Step 6: Finalize the plot
+xlabel('Motor Power', 'FontSize', 11);  % Set font size for x-axis label
+ylabel('Number of Gears', 'FontSize', 11);  % Set font size for y-axis label
+xlim([min(valid_motor_power)-10, max(valid_motor_power)+10]);
+ylim([0.8, 3.2]);
+yticks([1, 2, 3]);
+title('Possible Configurations of Motor Power vs Number of Gears', 'FontSize', 11);  % Set font size for title
+grid on;
+
+% Create a legend with configuration names using the dummy handles
+legend(legendHandles, configurations, 'Location', 'Best', 'FontSize', 11);  % Set font size for legend
+hold off;  % Release the plot hold
+
+
+%% Simplified plot with only lines, for paper
+figure;
+
+configurations = {'Transport', 'Mower', 'Power Harrow', 'Seeder'}; 
+colors = {[0, 101/255, 189/255], [227/255,114/255,34/255], [162/255,173/255,0], [0.5, 0, 0.5]};  % Colors for each configuration
+lineStyles = {'-', '-', '-', '-'};  % Line styles for configurations
+hatchStyles = {'single', 'single', 'single', 'single'};  % Hatching styles for configurations
+hatchAngle = {30, -30, 45, -45};  % Hatch angles for configurations
+hatchDensity = 10;  % Hatch density for patterns (lower value -> more spacing)
+
+% Small vertical offset to avoid overlapping (adjust to fine-tune the spacing)
+vertical_offset = 0.05;
+
+% Initialize an array to store the dummy handles for the legend
+legendHandles = gobjects(1, length(configurations));
+
+% Indices corresponding to the remaining configurations
+remaining_indices = [3, 4, 5, 6];  
+
+% Loop through each remaining configuration
+for idx = 1:length(remaining_indices)
+    i = remaining_indices(idx);  % Get the corresponding index from the full data
+    
+    % Step 1: Find the valid configurations
+    valid_config = all_eff(i, :) > 0;
+    valid_motor_power = res_mot_pwr(valid_config);
+    valid_num_gears = res_num_gears(valid_config);
+    
+    % Step 2: Calculate the min and max motor power for each number of gears
+    gears_unique = unique(valid_num_gears);
+    min_motor_power = arrayfun(@(g) min(valid_motor_power(valid_num_gears == g)), gears_unique);
+    max_motor_power = arrayfun(@(g) max(valid_motor_power(valid_num_gears == g)), gears_unique);
+    
+    % Step 3: Apply the vertical offset to the number of gears
+    gears_with_offset = gears_unique +0.075 - (idx - 1) * vertical_offset;  % Adjust the gear values to add offset
+    
+    % Step 4: Create horizontal lines connecting min and max motor power for each gear
+    for j = 1:length(gears_unique)
+        num_gears = gears_with_offset(j);  % Use the adjusted gear value with offset
+        
+        % Create a patch for the horizontal lines
+        patchHandle = patch([min_motor_power(j), max_motor_power(j)], [num_gears, num_gears], colors{idx}, ...
+            'FaceAlpha', 0.0, 'EdgeColor', colors{idx}, 'LineStyle', lineStyles{idx}, 'LineWidth', 2);
+        hold on;  % Keep the current plot
+        
+        % Apply the hatchfill2 function to the patch (adds hatching)
+        hatchfill2(patchHandle, hatchStyles{idx}, 'HatchAngle', hatchAngle{idx}, 'HatchDensity', hatchDensity, 'HatchLineWidth', 1);
+    end
+    
+    % Step 5: Create a dummy plot handle for the legend (an invisible line)
+    legendHandles(idx) = plot(NaN, NaN, 'Color', colors{idx}, 'LineWidth', 2, 'LineStyle', lineStyles{idx});
+end
+
+% Step 6: Finalize the plot
+xlabel('Motor Power', 'FontSize', 11);  % Set font size for x-axis label
+ylabel('Number of Gears', 'FontSize', 11);  % Set font size for y-axis label
+xlim([min(valid_motor_power)-10, max(valid_motor_power)+10]);  % Adjust limits for x-axis
+ylim([0.8, 3.2]);  % Adjust limits for y-axis (based on the number of gears)
+yticks([1, 2, 3]);  % Set y-ticks for the number of gears
+title('Possible Configurations of Motor Power vs Number of Gears', 'FontSize', 11);  % Set title
+grid on;
+
+% Create a legend with configuration names using the dummy handles
+legend(legendHandles, configurations, 'Location', 'Best', 'FontSize', 11);  % Set font size for legend
+hold off;  % Release the plot hold
+
 
 
 %% Compare efficiencies of power harrow for all drivetrains and full drivetrains
@@ -1120,7 +1242,7 @@ all_eff(9,:) = res_eff_vineyard;
 mark_2WD = res_mot_pwr_f == 0;
 mark_4WD = res_mot_pwr_f > 0;
 mark_WD = [mark_2WD; mark_4WD];
-for i=1:2
+for i=2 %i=1:2 if 2WD and 4WD included
 
 for j = 1:9
     [~, I_max] = max(all_eff(j,marker_DT_full & mark_WD(i,:)), [], 2);
@@ -1802,6 +1924,273 @@ text(0.4, 0.2, num2str(motor_power_rear_all), 'FontSize', 12); % Rear motor for 
 text(0.55, 0.2, num2str(motor_power_front_all), 'FontSize', 12); % Front motor for all combined
 text(0.7, 0.2, sprintf('%.1f', phi_all), 'FontSize', 12); % Gear step (phi) for all combined
 text(0.85, 0.2, motor_type_all, 'FontSize', 12); % Motor type for all combined
+
+
+%% Improved Plot for Paper
+% Indices for operations excluding "plow" and "cultivator" (plow = 1, cultivator = 2)
+included_operations = [3, 4, 5, 6]; 
+
+% Calculate efficiency of the "All combined" best drivetrain for each operation (excluding plow and cultivator)
+eff_for_all_operations = zeros(length(included_operations), 1); % Preallocate for the remaining operations
+best_combined_idx = best_indices(7); % Index of the best "All combined" drivetrain
+
+for idx = 1:length(included_operations)
+    op = included_operations(idx);
+    eff_for_all_operations(idx) = all_eff(op, best_combined_idx) * 100; % Efficiency in percentage for each operation
+end
+
+% Plot comparison between specific and combined best drivetrains with clear annotations
+figure('Color', 'w');
+tiledlayout(2, 1); % Create a 2-row layout for the plot and text
+
+% First row: Bar plot for efficiencies
+nexttile;
+hold on;
+
+% Plot the best drivetrain efficiencies for each specific operation 
+bar(1:length(included_operations), best_efficiencies(included_operations), 0.2, 'FaceColor', [0.7, 0.7, 0.7]);
+
+% Plot the efficiency of the "All combined" best drivetrain in each operation (line plot)
+plot(1:length(included_operations), eff_for_all_operations, '-r', 'LineWidth', 2); % Red line for "all combined" efficiencies
+
+% Add labels and titles
+xticks(1:length(included_operations));
+xticklabels(operation_labels(included_operations));
+xtickangle(45); % Rotate x-tick labels for better readability
+ylim([0 100]); % Scale up to 100%
+yticks([0, 25, 50, 75, 80, 85, 90, 100]);
+
+% Customize y-label and title with specified font sizes
+ylabel('Average Efficiency (%)', 'FontSize', 11, 'FontWeight', 'bold');
+title('Comparison of Best Drivetrains: Operation Specific vs. All Operations Combined', 'FontSize', 11, 'FontWeight', 'bold');
+
+% Add a legend for "All Combined"
+legend({'Best Drivetrain (Specific Operation)', 'Best Drivetrain (All Operations Combined)'}, 'Location', 'southeast', 'FontSize', 11);
+
+% Customize grid with dashed lines
+grid on;
+ax = gca;
+ax.GridLineStyle = '--'; % Set grid lines to dashed
+ax.GridAlpha = 1;
+ax.YGrid = 'on';
+ax.GridColor = [0.2, 0.2, 0.2]; % Darker grid lines
+ax.LineWidth = 1.5; % Thicker grid lines
+
+hold off;
+
+% Second row: Simulating table with text annotations
+nexttile;
+
+% Hide axes for the table part
+axis off;
+
+% Define table headers
+headers = {'Operation', 'Gears', 'Rear Motor (kW)', 'Front Motor (kW)', 'Gear Step', 'Motor Type'};
+
+% Display the headers in bold
+for h = 1:numel(headers)
+    text(0.1 + (h-1)*0.15, 0.9, headers{h}, 'FontSize', 11, 'FontWeight', 'bold'); % Changed font size to 11
+end
+
+% Fill in the drivetrain details for each operation (excluding plow and cultivator)
+for idx = 1:length(included_operations)
+    op = included_operations(idx);
+    
+    % Extract drivetrain details for each operation
+    operation_name = operation_labels(op); % Avoid conflict with 'operation' variable
+    gears = res_num_gears(best_indices(op));
+    rear_power = res_mot_pwr_r(best_indices(op));
+    front_power = res_mot_pwr_f(best_indices(op));
+    phi_value = res_phi(best_indices(op));
+    motor_type = res_mot_type(best_indices(op));
+    
+    % Display the data in table format
+    text(0.1, 0.9 - idx * 0.1, operation_name, 'FontSize', 11); % Operation
+    text(0.25, 0.9 - idx * 0.1, num2str(gears), 'FontSize', 11); % Gears
+    text(0.4, 0.9 - idx * 0.1, num2str(rear_power), 'FontSize', 11); % Rear Motor Power
+    text(0.55, 0.9 - idx * 0.1, num2str(front_power), 'FontSize', 11); % Front Motor Power
+    text(0.7, 0.9 - idx * 0.1, sprintf('%.1f', phi_value), 'FontSize', 11); % Gear step (phi)
+    text(0.85, 0.9 - idx * 0.1, motor_type, 'FontSize', 11); % Motor Type
+end
+
+% Extract drivetrain details for the "All Combined" configuration
+best_combined_idx = best_indices(7);  % Index of the best "All combined" drivetrain
+
+num_gears_all = res_num_gears(best_combined_idx);  % Gears for all combined
+motor_power_rear_all = res_mot_pwr_r(best_combined_idx);  % Rear motor power for all combined
+motor_power_front_all = res_mot_pwr_f(best_combined_idx);  % Front motor power for all combined
+phi_all = res_phi(best_combined_idx);  % Gear step (phi) for all combined
+motor_type_all = res_mot_type(best_combined_idx);  % Motor type for all combined
+
+% Add the "All Combined" drivetrain details
+text(0.1, 0.2, 'All operations combined', 'FontSize', 11, 'FontWeight', 'bold');
+text(0.25, 0.2, num2str(num_gears_all), 'FontSize', 11); % Gears for all combined
+text(0.4, 0.2, num2str(motor_power_rear_all), 'FontSize', 11); % Rear motor for all combined
+text(0.55, 0.2, num2str(motor_power_front_all), 'FontSize', 11); % Front motor for all combined
+text(0.7, 0.2, sprintf('%.1f', phi_all), 'FontSize', 11); % Gear step (phi) for all combined
+text(0.85, 0.2, motor_type_all, 'FontSize', 11); % Motor type for all combined
+
+%% Further improved plot for paper
+
+% Indices for operations excluding "plow" and "cultivator" (plow = 1, cultivator = 2)
+included_operations = [3, 4, 5, 6]; 
+
+% Define categories for the best drivetrains (Mower, Seeder, Harvester, etc.)
+best_mower_idx = best_indices(4); % Index of the best drivetrain for Mower
+best_seeder_idx = best_indices(6); % Index of the best drivetrain for Seeder
+best_powerharrow_idx = best_indices(5); % Index of the best drivetrain for Power Harrow
+best_transport_idx = best_indices(3); % Index of the best drivetrain for Transport
+
+% Initialize matrices to store efficiencies for each operation
+eff_for_mower = zeros(length(included_operations), 1); 
+eff_for_seeder = zeros(length(included_operations), 1); 
+eff_for_powerharrow = zeros(length(included_operations), 1); 
+eff_for_transport = zeros(length(included_operations), 1); 
+
+% Calculate efficiency for each drivetrain over the included operations
+for idx = 1:length(included_operations)
+    op = included_operations(idx);
+    
+    % Efficiency for each operation (in percentages)
+    eff_for_mower(idx) = all_eff(op, best_mower_idx) * 100; 
+    eff_for_seeder(idx) = all_eff(op, best_seeder_idx) * 100; 
+    eff_for_powerharrow(idx) = all_eff(op, best_powerharrow_idx) * 100;
+    eff_for_transport(idx) = all_eff(op, best_transport_idx) * 100;
+end
+
+% Plot comparison between the different best drivetrains (Mower, Seeder, etc.)
+figure('Color', 'w');
+tiledlayout(2, 1); % Create a 2-row layout for the plot and text
+
+% First row: Line plot for efficiencies
+nexttile;
+hold on;
+
+% Define custom colors for the lines
+mower_color = [0, 101/255, 189/255];         % Blue
+seeder_color = [227/255, 114/255, 34/255];   % Orange
+powerharrow_color = [162/255, 173/255, 0];   % Yellow-green
+transport_color = [0.5, 0, 0.5];             % Purple
+
+% Plot the efficiency lines for each drivetrain category with the specified colors
+plot(1:length(included_operations), eff_for_mower, 'Color', mower_color, 'LineWidth', 2); % Mower
+plot(1:length(included_operations), eff_for_seeder, 'Color', seeder_color, 'LineWidth', 2); % Seeder
+plot(1:length(included_operations), eff_for_powerharrow, 'Color', powerharrow_color, 'LineWidth', 2); % Power Harrow
+plot(1:length(included_operations), eff_for_transport, 'Color', transport_color, 'LineWidth', 2); % Transport
+
+% Add labels and titles
+xticks(1:length(included_operations));
+xticklabels(operation_labels(included_operations));
+xtickangle(45); % Rotate x-tick labels for better readability
+ylim([0 100]); % Scale up to 100%
+yticks([0, 25, 50, 75, 80, 85, 90, 100]);
+
+% Customize y-label and title with specified font sizes
+ylabel('Average Efficiency (%)', 'FontSize', 11, 'FontWeight', 'bold');
+title('Comparison of Best Drivetrains: Mower, Seeder, Power Harrow, Transport', 'FontSize', 11, 'FontWeight', 'bold');
+
+% Add a legend for each type of drivetrain
+legend({'Best Mower', 'Best Seeder', 'Best Power Harrow', 'Best Transport'}, 'Location', 'southeast', 'FontSize', 11);
+
+% Customize grid with dashed lines
+grid on;
+ax = gca;
+ax.GridLineStyle = '--'; % Set grid lines to dashed
+ax.GridAlpha = 1;
+ax.YGrid = 'on';
+ax.GridColor = [0.2, 0.2, 0.2]; % Darker grid lines
+ax.LineWidth = 1.5; % Thicker grid lines
+
+hold off;
+
+% Second row: Simulating table with text annotations (same as before)
+nexttile;
+
+% Hide axes for the table part
+axis off;
+
+% Define table headers
+headers = {'Operation', 'Gears', 'Rear Motor (kW)', 'Front Motor (kW)', 'Gear Step', 'Motor Type'};
+
+% Display the headers in bold
+for h = 1:numel(headers)
+    text(0.1 + (h-1)*0.15, 0.9, headers{h}, 'FontSize', 11, 'FontWeight', 'bold'); % Changed font size to 11
+end
+
+% Fill in the drivetrain details for each operation (excluding plow and cultivator)
+for idx = 1:length(included_operations)
+    op = included_operations(idx);
+    
+    % Extract drivetrain details for each operation
+    operation_name = operation_labels(op); % Avoid conflict with 'operation' variable
+    gears = res_num_gears(best_indices(op));
+    rear_power = res_mot_pwr_r(best_indices(op));
+    front_power = res_mot_pwr_f(best_indices(op));
+    phi_value = res_phi(best_indices(op));
+    motor_type = res_mot_type(best_indices(op));
+    
+    % Display the data in table format
+    text(0.1, 0.9 - idx * 0.1, operation_name, 'FontSize', 11); % Operation
+    text(0.25, 0.9 - idx * 0.1, num2str(gears), 'FontSize', 11); % Gears
+    text(0.4, 0.9 - idx * 0.1, num2str(rear_power), 'FontSize', 11); % Rear Motor Power
+    text(0.55, 0.9 - idx * 0.1, num2str(front_power), 'FontSize', 11); % Front Motor Power
+    text(0.7, 0.9 - idx * 0.1, sprintf('%.1f', phi_value), 'FontSize', 11); % Gear step (phi)
+    text(0.85, 0.9 - idx * 0.1, motor_type, 'FontSize', 11); % Motor Type
+end
+
+%% 
+% Custom efficiencies of best 1 gear config with 130 kW (all 4 cycles possible)
+% and best 2 gear config, for paper plot
+
+% Custom efficiency values for 1-gear and 2-gear configurations
+eff_1gear = [80.41, 76.56, 76.13, 83.91];  % Efficiencies for 1-gear configuration
+eff_2gear = [82.83, 80.87, 80.47, 84.37];  % Efficiencies for 2-gear configuration
+
+% Operation labels for the included operations (Transport, Mower, Power Harrow, Seeder)
+operation_labels = {'Transport', 'Mower', 'Power Harrow', 'Seeder'};
+
+% Plot comparison between 1-gear and 2-gear configurations
+figure('Color', 'w');
+tiledlayout(1, 1); % Change to a single-tile layout
+
+% Plot efficiencies for each gear configuration with markers only
+nexttile;
+hold on;
+
+% Define colors for the points
+gear1_color = [0, 101/255, 189/255];        % Blue for 1-gear
+gear2_color = [227/255, 114/255, 34/255];   % Orange for 2-gear
+
+% Plot the efficiency points for each gear configuration with the specified colors
+plot(1:length(eff_1gear), eff_1gear, 'o', 'Color', gear1_color, 'MarkerSize', 8, 'MarkerFaceColor', gear1_color); % 1-Gear configuration
+plot(1:length(eff_2gear), eff_2gear, 's', 'Color', gear2_color, 'MarkerSize', 8, 'MarkerFaceColor', gear2_color); % 2-Gear configuration
+
+% Add labels and titles
+xticks(1:length(operation_labels));
+xticklabels(operation_labels);
+xtickangle(45); % Rotate x-tick labels for better readability
+ylim([50 100]); % Scale up to 100%
+yticks([0, 25, 50, 75, 80, 85, 90, 100]);
+
+% Customize y-label and title with specified font sizes
+ylabel('Average Efficiency (%)', 'FontSize', 11, 'FontWeight', 'bold');
+title('Comparison of 1-Gear and 2-Gear Configurations Across Operations', 'FontSize', 11, 'FontWeight', 'bold');
+
+% Add a legend for each type of configuration
+legend({'1-Gear Configuration', '2-Gear Configuration'}, 'Location', 'southeast', 'FontSize', 11);
+
+% Customize grid with dashed lines
+grid on;
+ax = gca;
+ax.GridLineStyle = '--'; % Set grid lines to dashed
+ax.GridAlpha = 1;
+ax.YGrid = 'on';
+ax.GridColor = [0.2, 0.2, 0.2]; % Darker grid lines
+ax.LineWidth = 1.5; % Thicker grid lines
+
+hold off;
+
+
 
 
 %% Comparison of best cultivator drivetrain to other best drivetrains, based on avg. efficiency

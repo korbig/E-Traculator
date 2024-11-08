@@ -1,13 +1,13 @@
 clear;
 %% 0. Weight cycles
 % ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
-% weight = [1/6, 1/6, 1/6, 1/6, 1/6, 1/6];  % even split of operations
+ weight = [1/6, 1/6, 1/6, 1/6, 1/6, 1/6];  % even split of operations
 % weight = [0.264, 0.226, 0.189, 0, 0.094, 0.226]; % Grain farm
 % weight = [0.05, 0.1, 0.3, 0.4, 0.05, 0.1]; % Vineyard % Orchard 
 % weight = [0.3, 0.3, 0.05, 0.1, 0.15, 0.1];  % heavy field work
 % weight = [0.08, 0.08, 0.6, 0.08, 0.08, 0.08];  % high transport
 % weight = [0.05, 0.05, 0.1, 0.275, 0.275, 0.25]; % high PTO
- weight = [1, 0, 0, 0, 0, 0]; %Plow
+% weight = [1, 0, 0, 0, 0, 0]; %Plow
 % weight = [0, 1, 0, 0, 0, 0]; %Cultivator
 % weight = [0, 0, 1, 0, 0, 0]; %Transport
 % weight = [0, 0, 0, 1, 0, 0]; %Mower
@@ -24,7 +24,11 @@ all_cycles.force = [];
 all_cycles.weight = [];
     
 % Put speeds and forces of all cycles into one continuous array
-operation = ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
+%operation = ["Plow", "Cultivator", "Transport", "Mower", "PowerHarrow", "Seeder"];
+
+%only 4 operations, for paper!
+operation = ["Transport", "Mower", "PowerHarrow", "Seeder"];
+
 for cyc = 1:length(operation)  
     [cycle] = load_cycle(operation(cyc));
     all_cycles.speed = [all_cycles.speed, cycle.speed'];
@@ -279,6 +283,125 @@ set(c, 'Position', [0.1, 0.1, 0.8, 0.03]); % Adjust colorbar's position below th
 c.Ticks = [0, 1];  % Set the ticks at the extremes (0 and 1)
 c.TickLabels = {'low', 'high'}; % Custom labels 'low' and 'high' at the ends
 
+%% Improved plot for paper
 
+%% 1. Combine the speed, force, and weight data for all cycles 
+combined_speed = [];
+combined_force = [];
+combined_weight = [];
+
+for cyc = 1:length(operation)
+    combined_speed = [combined_speed, all_cycles(cyc).speed];
+    combined_force = [combined_force, all_cycles(cyc).force];
+    combined_weight = [combined_weight, all_cycles(cyc).weight];
+end
+
+%% 2. Determine the load point map for the combined data 
+frq_combined = zeros(y_length, x_length);
+
+for i = 1:length(combined_speed)
+    [~, i_v] = min(abs(v - combined_speed(i)));
+    [~, i_F] = min(abs(F - combined_force(i)));
+    frq_combined(i_F, i_v) = frq_combined(i_F, i_v) + 1 * combined_weight(i);
+end
+
+%% 3. Clean and prepare the map for the heatmap plot 
+frq_combined(1,1) = 0;
+frq_max_combined = max(max(frq_combined));
+if frq_max_combined > 0
+    frq_combined(1,1) = frq_max_combined;
+end
+
+% Apply logarithmic scale
+frq_combined_log = log(frq_combined);
+frq_combined_log(frq_combined_log == -Inf) = 0;
+frq_combined_log(frq_combined_log < 0) = 0;
+
+%% 4. Plot the combined heatmap and histograms next to the Mower and Seeder heatmaps
+figure('Position', [100, 100, 1800, 900]);  % Increase figure size (width: 1800px, height: 900px)
+
+% Layout parameters
+hist_height = 0.15;  % Reduce histogram height slightly
+heatmap_width = 0.25;  % Reduce width of each heatmap
+left_margin = 0.05;  % Increase left margin
+bottom_margin = 0.2;  % Adjust bottom margin for more space
+
+%% 5. Plot the combined heatmap with histograms
+
+% Speed histogram for combined data
+subplot('Position', [left_margin, 0.8, heatmap_width, hist_height]);
+histogram(combined_speed, 'BinEdges', speed_bin_edges, 'Normalization', 'pdf', 'FaceColor', 'b');
+xlim([0 30]);
+set(gca, 'XTick', [], 'YTick', []);
+
+% Combined heatmap
+subplot('Position', [left_margin, bottom_margin, heatmap_width, 0.6]);
+contourf(v, F / 1000, frq_combined_log);
+colormap(jet);
+xlabel('Tractor speed in km/h');
+ylabel('Force in kN');
+title('Combined Load Point Map for All Cycles');
+
+% Force histogram for combined data
+subplot('Position', [left_margin + heatmap_width, bottom_margin, 0.04, 0.6]);
+histogram(combined_force / 1000, 'BinEdges', force_bin_edges, 'Orientation', 'horizontal', 'Normalization', 'pdf', 'FaceColor', 'r');
+ylim([0 35]);
+set(gca, 'YTick', [], 'XTick', []);
+
+%% 6. Plot the Mower heatmap with histograms
+
+% Mower cycle index
+mower_idx = find(strcmp(operation, 'Mower'));
+
+% Speed histogram for Mower
+subplot('Position', [left_margin + heatmap_width + 0.07, 0.8, heatmap_width, hist_height]);  % Adjust position
+histogram(all_cycles(mower_idx).speed, 'BinEdges', speed_bin_edges, 'Normalization', 'pdf', 'FaceColor', 'b');
+xlim([0 30]);
+set(gca, 'XTick', [], 'YTick', []);
+
+% Mower heatmap
+subplot('Position', [left_margin + heatmap_width + 0.07, bottom_margin, heatmap_width, 0.6]);  % Adjust position
+contourf(v, F / 1000, frq_new_all(:, :, mower_idx));
+colormap(jet);
+xlabel('Tractor speed in km/h');
+ylabel('Force in kN');
+title('Mower Load Point Map');
+
+% Force histogram for Mower
+subplot('Position', [left_margin + 2*heatmap_width + 0.07, bottom_margin, 0.04, 0.6]);  % Adjust position
+histogram(all_cycles(mower_idx).force / 1000, 'BinEdges', force_bin_edges, 'Orientation', 'horizontal', 'Normalization', 'pdf', 'FaceColor', 'r');
+ylim([0 35]);
+set(gca, 'YTick', [], 'XTick', []);
+
+%% 7. Plot the Seeder heatmap with histograms
+
+% Seeder cycle index
+seeder_idx = find(strcmp(operation, 'Seeder'));
+
+% Speed histogram for Seeder
+subplot('Position', [left_margin + 2*heatmap_width + 0.14, 0.8, heatmap_width, hist_height]);  % Adjust position
+histogram(all_cycles(seeder_idx).speed, 'BinEdges', speed_bin_edges, 'Normalization', 'pdf', 'FaceColor', 'b');
+xlim([0 30]);
+set(gca, 'XTick', [], 'YTick', []);
+
+% Seeder heatmap
+subplot('Position', [left_margin + 2*heatmap_width + 0.14, bottom_margin, heatmap_width, 0.6]);  % Adjust position
+contourf(v, F / 1000, frq_new_all(:, :, seeder_idx));
+colormap(jet);
+xlabel('Tractor speed in km/h');
+ylabel('Force in kN');
+title('Seeder Load Point Map');
+
+% Force histogram for Seeder
+subplot('Position', [left_margin + 3*heatmap_width + 0.14, bottom_margin, 0.04, 0.6]);  % Adjust position
+histogram(all_cycles(seeder_idx).force / 1000, 'BinEdges', force_bin_edges, 'Orientation', 'horizontal', 'Normalization', 'pdf', 'FaceColor', 'r');
+ylim([0 35]);
+set(gca, 'YTick', [], 'XTick', []);
+
+%% 8. Add a single colorbar below the figure
+c = colorbar('Location', 'southoutside');
+set(c, 'Position', [0.2, 0.05, 0.6, 0.03]);  % Adjust colorbar position
+c.Ticks = [0, 1];  % Set colorbar ticks
+c.TickLabels = {'low', 'high'};  % Custom labels
 
 
