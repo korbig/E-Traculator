@@ -1,5 +1,5 @@
 %% Tire Parameters
-function Tire_r=Rear_549I65R34(CI)
+function Tire_r=Rear_540I65R34(CI)
 tire_diam_r=(38*25.4+2*0.65*540)/1000;
 Tire_r.b=0.48;%0.53; % Fendt 314 (https://www.heuver.de/webshop/product/b54065034midmul00/540-65r34-michelin-multibib-145d-tl)
 Tire_r.d=tire_diam_r;
