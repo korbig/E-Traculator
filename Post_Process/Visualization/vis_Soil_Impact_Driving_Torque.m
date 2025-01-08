@@ -1,0 +1,78 @@
+%% Plot Impact of CI
+filename = '314_Säen_Field1.csv'; 
+% Read the CSV file into a table
+rec_cycle = readtable(filename);
+
+% Tire
+tire_r=VF650I60R38(400); %Rear Tire
+tire_f=Rear_540I65R34(400); %Front Tire
+
+% tire_r=Rear_420I85R30(400); %Rear Tire
+% tire_f=Front_320I85R20(400); %Front Tire
+
+rear_axle_load = 0.6;  % Value based on Fendt 718 Vario from Ettl (Axle load derived from DLG Test Fendt 724 Vario)
+tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
+split_r_f = ((1- rear_axle_load) / (rear_axle_load) * tau + 1)^(-1); % Split load
+
+CI= [400, 450, 500]; % Soil
+VEH.m_kg=7500; %mass
+VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; 
+
+%Slip
+s= slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6),smooth(rec_cycle.SpeedOverGround__m_s_)); %slip
+s(s>0.5)=0.5;
+s(s<0)=0;
+
+rec_cycle.distance_m=(rec_cycle.GroundBasedImplementDistance__mm_-rec_cycle.GroundBasedImplementDistance__mm_(1))/1000; % distance
+theta= atan([0;smooth(diff(rec_cycle.Altitude_y)) ./ smooth(diff(rec_cycle.distance_m))]); % gradient
+P_motor_cycle_W=(rec_cycle.ActualEngPercentTorque____./100.*rec_cycle.EngReferenceTorque__Nm_.*rec_cycle.EngSpeed__RPM_*pi/30); % Motor Power
+
+figure(1); 
+title('$\kappa$', 'Interpreter', 'latex'); 
+legend show
+hold on; 
+
+figure(2); 
+title('Power', 'Interpreter', 'latex'); 
+legend show
+hold on;
+
+figure(3); 
+title('PTO Power', 'Interpreter', 'latex'); 
+legend show
+hold on; 
+
+for i = 1:length(CI)
+    tire_r(3) = CI(i);
+    [k, rho] = tire_model(VEH.Fwr_kN, s, tire_r); % Tire model
+    % Calculate power
+    P_Driving_W = cos(theta) * VEH.Fwr_kN * 1000 .* (k + rho) * (2+2*(1-split_r_f)/split_r_f) .* ...
+                  rec_cycle.FrontAxleSpeed__km_h_ / 3.6;
+    
+    % Sort Slip
+    [s_sorted, indices] = sort(s);
+    
+    % Plot in Figure 1
+    figure(1);
+    plot(s_sorted, k(indices), 'DisplayName', ['CI =', num2str(CI(i))]);
+    xlim([0, 0.3]);  
+    xlabel('Schlupf');
+    ylabel('$\kappa$', 'Interpreter', 'latex');
+    
+    % Plot in Figure 2
+    figure(2);
+    plot(rec_cycle.distance_m, P_Driving_W ./ 1000, 'DisplayName', ['Driving Power, CI =', num2str(CI(i))]);
+    xlabel('Distanz [m]');
+    ylabel('P_{Driving} [kW]');
+
+    figure(3); plot(rec_cycle.distance_m, (P_motor_cycle_W./1000 - 5- P_Driving_W ./ 1000 *1/0.85)*0.95, 'DisplayName', ['PTO Power CI =', num2str(CI(i))]); 
+    xlabel('Distanz [m]');
+    ylabel('Power[kW]');
+   
+end
+sl=linspace(0,20,length(rec_cycle.distance_m))';
+figure(2);
+plot(rec_cycle.distance_m, P_motor_cycle_W./1000 , '-k', 'DisplayName', 'Motor power'); 
+plot(rec_cycle.distance_m,(2.205 * 10^-6 .* (s*100).^3 - 4.206 * 10^-4 .* (s*100).^2 + 0.02591 .* (s*100) + 0.005).*cos(theta) * VEH.Fwr_kN *(2+2*(1-split_r_f)/split_r_f) .* rec_cycle.FrontAxleSpeed__km_h_ / 3.6,'DisplayName', ['Lukas Driving Power']);
+figure(1);
+plot(sl./100,2.205 * 10^-6 .* sl.^3 - 4.206 * 10^-4 .* sl.^2 + 0.02591 .* sl + 0.005,'DisplayName', ['Lukas Slip Curve'])
