@@ -148,56 +148,257 @@
 % fprintf('Minimum Energy Consumption: %.2f kWh\n', fval);
 
 %% Particle Swarm Optimization
+% % Define the power levels for the rear and front motors
+% rear_power_levels = 40:2.5:70;  % Rear motor power can be 30, 32.5, ..., 60 kW
+% front_power_levels = 20:2.5:40; % Front motor power can be 10, 12.5, ..., 40 kW
+% 
+% % Objective function to minimize with discretized motor power
+% objectiveFunction = @(x) calculate_Energy('PSM', ...
+%     rear_power_levels(round(x(1))), ...
+%     front_power_levels(round(x(2))), ...
+%     round(x(3)), ...
+%     x(4));
+% 
+% % Define the number of variables to optimize
+% nvars = 4;
+% 
+% % Set lower and upper bounds for the variables
+% % x(1) will index the rear motor power levels
+% % x(2) will index the front motor power levels
+% % x(3) will be the number of gears (1 to 3)
+% % x(4) will be the gear step (1 to 3)
+% lb = [1, 1, 1, 1];  % Lower bounds
+% ub = [length(rear_power_levels), length(front_power_levels), 3, 3];  % Upper bounds
+% 
+% % Set options for the PSO solver
+% options = optimoptions('particleswarm', ...
+%     'SwarmSize', 100, ...           % Number of particles in the swarm
+%     'MaxIterations', 20, ...       % Maximum number of iterations
+%     'InertiaRange', [0.7, 1.1], ... % Inertia weight range
+%     'SocialAdjustmentWeight', 1.49, ... % Weight for social (global) influence
+%     'SelfAdjustmentWeight', 1.49, ...   % Weight for cognitive (local) influence
+%     'Display', 'iter', ...          % Display iteration information
+%     'UseParallel', true);           % Set to true if you have Parallel Computing Toolbox
+% 
+% % Run the particle swarm optimization
+% [x_opt, fval] = particleswarm(objectiveFunction, nvars, lb, ub, options);
+% 
+% % Decode the optimized values
+% optimal_rear_power = rear_power_levels(round(x_opt(1)));
+% optimal_front_power = front_power_levels(round(x_opt(2)));
+% optimal_number_of_gears = round(x_opt(3));
+% optimal_gear_step = x_opt(4);
+% 
+% % Display the optimal parameters and the minimum energy consumption
+% fprintf('Optimal Rear Motor Power: %d kW\n', optimal_rear_power);
+% fprintf('Optimal Front Motor Power: %d kW\n', optimal_front_power);
+% fprintf('Optimal Number of Gears: %d\n', optimal_number_of_gears);
+% fprintf('Optimal Gear Step: %.2f\n', optimal_gear_step);
+% fprintf('Minimum Energy Consumption: %.2f kWh\n', fval);
+
+
+%%
+%% PSO with Visualisation
+% Define topology
+topo = 2;
+
+% Define bounds for the number of gears and gear step
+num_gears_bounds = [1, 3];  % Lower and upper bounds for number of gears
+gear_step_bounds = [1, 3]; % Lower and upper bounds for gear step
+
+% Particle Swarm Optimization
 % Define the power levels for the rear and front motors
-rear_power_levels = 40:2.5:70;  % Rear motor power can be 30, 32.5, ..., 60 kW
-front_power_levels = 20:2.5:40; % Front motor power can be 10, 12.5, ..., 40 kW
+rear_power_levels = 30:2.5:60;  % Rear motor power constraints
+front_power_levels = 40:2.5:70; % Front motor power constraints
+central_power_levels = 30:2.5:60;  % Central motor power constraints
 
-% Objective function to minimize with discretized motor power
-objectiveFunction = @(x) calculate_Energy('PSM', ...
-    rear_power_levels(round(x(1))), ...
-    front_power_levels(round(x(2))), ...
-    round(x(3)), ...
-    x(4));
+% Adjust optimization variables and bounds based on topology
+if topo == 1
+    % Optimize central motor power
+    nvars = 4;
+    lb = [1, num_gears_bounds(1), gear_step_bounds(1), 1];
+    ub = [length(central_power_levels), num_gears_bounds(2), gear_step_bounds(2), 2];
 
-% Define the number of variables to optimize
-nvars = 4;
+    % Objective function for central motor power
+    objectiveFunction = @(x) calculate_Energy(topo, machineType(x(4)), ...
+        central_power_levels(round(x(1))), ...
+        [], ... % No rear or front motor power for central topology
+        round(x(2)), ...
+        x(3));
+else
+    % Optimize rear and front motor power
+    nvars = 5;
+    lb = [1, 1, num_gears_bounds(1), gear_step_bounds(1), 1];
+    ub = [length(rear_power_levels), length(front_power_levels), num_gears_bounds(2), gear_step_bounds(2), 2];
 
-% Set lower and upper bounds for the variables
-% x(1) will index the rear motor power levels
-% x(2) will index the front motor power levels
-% x(3) will be the number of gears (1 to 3)
-% x(4) will be the gear step (1 to 3)
-lb = [1, 1, 1, 1];  % Lower bounds
-ub = [length(rear_power_levels), length(front_power_levels), 3, 3];  % Upper bounds
+    % Objective function for rear and front motor power
+    objectiveFunction = @(x) calculate_Energy(topo, machineType(x(5)), ...
+        rear_power_levels(round(x(1))), ...
+        front_power_levels(round(x(2))), ...
+        round(x(3)), ...
+        x(4));
+end
+
+% Initialize an array to store the best energy consumption per iteration
+global iterationBestValues;
+iterationBestValues = [];
 
 % Set options for the PSO solver
 options = optimoptions('particleswarm', ...
-    'SwarmSize', 1000, ...           % Number of particles in the swarm
+    'SwarmSize', 10, ...           % Number of particles in the swarm
     'MaxIterations', 1, ...       % Maximum number of iterations
     'InertiaRange', [0.7, 1.1], ... % Inertia weight range
     'SocialAdjustmentWeight', 1.49, ... % Weight for social (global) influence
-    'SelfAdjustmentWeight', 1.49, ...   % Weight for cognitive (local) influence
+    'SelfAdjustmentWeight', 0.49, ...   % Weight for cognitive (local) influence
     'Display', 'iter', ...          % Display iteration information
+    'OutputFcn', @psoOutputFunction, ... % Set the custom output function
     'UseParallel', true);           % Set to true if you have Parallel Computing Toolbox
 
 % Run the particle swarm optimization
 [x_opt, fval] = particleswarm(objectiveFunction, nvars, lb, ub, options);
 
 % Decode the optimized values
-optimal_rear_power = rear_power_levels(round(x_opt(1)));
-optimal_front_power = front_power_levels(round(x_opt(2)));
-optimal_number_of_gears = round(x_opt(3));
-optimal_gear_step = x_opt(4);
+if topo == 1
+    optimal_central_power = central_power_levels(round(x_opt(1)));
+    optimal_number_of_gears = round(x_opt(2));
+    optimal_gear_step = x_opt(3);
+    optimal_machine_type = machineType(x_opt(4));
 
-% Display the optimal parameters and the minimum energy consumption
-fprintf('Optimal Rear Motor Power: %d kW\n', optimal_rear_power);
-fprintf('Optimal Front Motor Power: %d kW\n', optimal_front_power);
-fprintf('Optimal Number of Gears: %d\n', optimal_number_of_gears);
-fprintf('Optimal Gear Step: %.2f\n', optimal_gear_step);
+    % Display the optimal parameters and the minimum energy consumption
+    fprintf('Optimal Machine Type: %s\n', optimal_machine_type);
+    fprintf('Optimal Central Motor Power: %d kW\n', optimal_central_power);
+    fprintf('Optimal Number of Gears: %d\n', optimal_number_of_gears);
+    fprintf('Optimal Gear Step: %.2f\n', optimal_gear_step);
+else
+    optimal_rear_power = rear_power_levels(round(x_opt(1)));
+    optimal_front_power = front_power_levels(round(x_opt(2)));
+    optimal_number_of_gears = round(x_opt(3));
+    optimal_gear_step = x_opt(4);
+    optimal_machine_type = machineType(x_opt(5));
+
+    % Display the optimal parameters and the minimum energy consumption
+    fprintf('Optimal Machine Type: %s\n', optimal_machine_type);
+    fprintf('Optimal Rear Motor Power: %d kW\n', optimal_rear_power);
+    fprintf('Optimal Front Motor Power: %d kW\n', optimal_front_power);
+    fprintf('Optimal Number of Gears: %d\n', optimal_number_of_gears);
+    fprintf('Optimal Gear Step: %.2f\n', optimal_gear_step);
+end
 fprintf('Minimum Energy Consumption: %.2f kWh\n', fval);
 
+% Plot the optimization progress
+global iterationBestValues;
+figure;
+plot(1:length(iterationBestValues), iterationBestValues, '-o', 'LineWidth', 2);
+xlabel('Iteration');
+ylabel('Energy Consumption (kWh)');
+title('Optimization Progress');
+grid on;
+
+% Function definitions must be below this point
+function stop = psoOutputFunction(optimValues, state)
+    global iterationBestValues;
+    stop = false; % Continue optimization
+    switch state
+        case 'init'
+            iterationBestValues = []; % Reset the global variable at the start
+        case 'iter'
+            iterationBestValues(end+1) = optimValues.bestfval; % Store the best fitness value
+        case 'done'
+            % Finalize or clean up if needed (optional)
+    end
+end
+
+% Helper function to decode machine type
+function type = machineType(value)
+    if round(value) == 1
+        type = 'PSM';
+    else
+        type = 'IM';
+    end
+end
 
 
+
+
+
+
+
+
+% %% PSO with visualisation
+% 
+% % Main script starts here
+% 
+% % Particle Swarm Optimization
+% % Define the power levels for the rear and front motors
+% rear_power_levels = 30:2.5:60;  % Rear motor power constraints
+% front_power_levels = 40:2.5:70; % Front motor power constraints
+% % Objective function to minimize with discretized motor power
+% objectiveFunction = @(x) calculate_Energy('PSM', ...
+%     rear_power_levels(round(x(1))), ...
+%     front_power_levels(round(x(2))), ...
+%     round(x(3)), ...
+%     x(4));
+% 
+% % Define the number of variables to optimize
+% nvars = 4;
+% 
+% % Set lower and upper bounds for the variables
+% lb = [1, 1, 2, 1];  % Lower bounds
+% ub = [length(rear_power_levels), length(front_power_levels), 2, 3];  % Upper bounds
+% 
+% % Initialize an array to store the best energy consumption per iteration
+% global iterationBestValues;
+% iterationBestValues = [];
+% 
+% % Set options for the PSO solver
+% options = optimoptions('particleswarm', ...
+%     'SwarmSize', 100, ...           % Number of particles in the swarm
+%     'MaxIterations', 1, ...       % Maximum number of iterations
+%     'InertiaRange', [0.7, 1.1], ... % Inertia weight range
+%     'SocialAdjustmentWeight', 1.49, ... % Weight for social (global) influence
+%     'SelfAdjustmentWeight', 0.49, ...   % Weight for cognitive (local) influence
+%     'Display', 'iter', ...          % Display iteration information
+%     'OutputFcn', @psoOutputFunction, ... % Set the custom output function
+%     'UseParallel', true);           % Set to true if you have Parallel Computing Toolbox
+% 
+% % Run the particle swarm optimization
+% [x_opt, fval] = particleswarm(objectiveFunction, nvars, lb, ub, options);
+% 
+% % Decode the optimized values
+% optimal_rear_power = rear_power_levels(round(x_opt(1)));
+% optimal_front_power = front_power_levels(round(x_opt(2)));
+% optimal_number_of_gears = round(x_opt(3));
+% optimal_gear_step = x_opt(4);
+% 
+% % Display the optimal parameters and the minimum energy consumption
+% fprintf('Optimal Rear Motor Power: %d kW\n', optimal_rear_power);
+% fprintf('Optimal Front Motor Power: %d kW\n', optimal_front_power);
+% fprintf('Optimal Number of Gears: %d\n', optimal_number_of_gears);
+% fprintf('Optimal Gear Step: %.2f\n', optimal_gear_step);
+% fprintf('Minimum Energy Consumption: %.2f kWh\n', fval);
+% 
+% % Plot the optimization progress
+% global iterationBestValues;
+% figure;
+% plot(1:length(iterationBestValues), iterationBestValues, '-o', 'LineWidth', 2);
+% xlabel('Iteration');
+% ylabel('Energy Consumption (kWh)');
+% title('Optimization Progress');
+% grid on;
+% 
+% % Function definitions must be below this point
+% function stop = psoOutputFunction(optimValues, state)
+%     global iterationBestValues;
+%     stop = false; % Continue optimization
+%     switch state
+%         case 'init'
+%             iterationBestValues = []; % Reset the global variable at the start
+%         case 'iter'
+%             iterationBestValues(end+1) = optimValues.bestfval; % Store the best fitness value
+%         case 'done'
+%             % Finalize or clean up if needed (optional)
+%     end
+% end
 
 
 

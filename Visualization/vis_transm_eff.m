@@ -9,8 +9,8 @@ function [] = vis_transm_eff(TM, mot, gear)
         end
     end
     contourf(TM.n, TM.T, TM.eff(:,:,1), Plot_Label_Vektor_eta);
-    xlabel('Motor speed in rpm');
-    ylabel('Motor torque in Nm');
+    xlabel('Motor speed (rpm)');
+    ylabel('Motor torque (Nm)');
     %zlabel('efficiency in %');
     %title('Transmission efficiency Gear ' + string(gear));
     colorbar;

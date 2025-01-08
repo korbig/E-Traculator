@@ -98,13 +98,18 @@ TM.T = 0:mot.T_max / (T_grid - 1):mot.T_max;
 
 eff_planetary = 0.98;  % NWH p. 6
 eff_bevel = 0.97;  % NWH p. 6; Roloff Maschinenelemente p. 736
+eff_spur = 0.98; % NWH p. 6, 
 
 % Calculate the final drive efficiency 
 if topo == 4
     TM.FD_eff = eff_planetary * ones(60, 100);
-else
+elseif topo == 2
     eff_diff = eff_bevel * ones(60, 100);
     TM.FD_eff = eff_diff * eff_planetary; 
+elseif topo == 1
+    eff_diff = eff_bevel * ones(60, 100);
+    eff_transfercase = eff_spur - 0.02; %additional losses for clutch
+    TM.FD_eff = eff_transfercase * eff_diff * eff_planetary;
 end
 
 % Calculate Final Drive specific data

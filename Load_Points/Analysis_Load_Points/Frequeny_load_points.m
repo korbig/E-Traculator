@@ -41,7 +41,7 @@ end
 x_length = 30;
 y_length = 30;
 %v = linspace(0,37.5, x_length);
-v = linspace(0,30, x_length);
+v = linspace(0,40, x_length);
 F = linspace(0, 35000, y_length);
 frq = zeros(y_length,x_length);
 % Determine frequency of each load points in map for all cycles

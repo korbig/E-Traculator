@@ -45,7 +45,7 @@ if size(Task.(operation), 2) > 8
     cycle.force = (cycle.power - cycle.PTO_power) .*eff_transmission/eff_pto .* 3.6 * 1000 ./ cycle.speed;  % Calculate Pull force: The power which is not needed for PTO goes into pull force
     cycle.traction_power = (cycle.power - cycle.PTO_power) .*eff_transmission/eff_pto;  % Traction power at wheel hub
 else
-    cycle.force = cycle.power .* eff_transmission/eff_pto .* 3.6 * 1000 ./ cycle.speed;  % Caclculate pull force if no PTO needed
+    cycle.force = cycle.power .* eff_transmission/eff_pto .* 3.6 * 1000 ./ cycle.speed;  % Calculate pull force if no PTO needed
     cycle.traction_power = cycle.power .*eff_transmission/eff_pto;  % Traction power at wheel hub
 end
 

@@ -4,25 +4,28 @@
 
 addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
 %% CYCLE
-%close all;
+% close all;
 % Load Cycle
 % Possible cycles: Plow, Cultivator, Transport, Mower, PowerHarrow, Seeder
-%operation = 'Transport';
-operation = ['Transport'];
-%operation = cyc(i);
-[cycle] = load_cycle(operation);
+% operation = 'Transport';
+% operation = ['Seeder'];
+% operation = cyc(i);
+% [cycle] = load_cycle(operation);
+% directly load the other cycles, example: load("ReferenceCycle.mat") 
+load("ReferenceCycle_Mowing.mat") 
+
 
 %% Simulation parameter
 
 %% !!!
 % Definition of the desired drivetrain configuration
-topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
+topo = 1; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
 mot_type = "PSM";   % PSM, IM
-mot_pwr_r = 45; % Rear motor power in kW
-mot_pwr_f = 25; % Front motor power in kW
-mot_pwr_central = 70; % Central motor power in kW
-n_i = 2; % Number of gears
-phi = 2.1; % Gear step
+mot_pwr_r = 100; % Rear motor power in kW
+mot_pwr_f = 80; % Front motor power in kW
+mot_pwr_central = 150; % Central motor power in kW
+n_i = 1; % Number of gears
+phi = 2.75; % Gear step
 
 % Select shift mode
 shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
@@ -107,7 +110,13 @@ else % Axle-near motor or wheel-near motor configuration
 if mot_pwr_f > 0  % for 4WD
     [motor_f] = load_motor(mot_pwr_f, mot_type);
     [inverter_f] = load_inverter(mot_pwr_f, mot_type);
-    [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, n_i, topo, phi, 'front', shift_mode);
+    if topo == 2
+        % Front axle in axle individual architecture can only have one gear
+        [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, 1, topo, phi, 'front', shift_mode);
+    elseif topo == 4
+        % Wheel individual architecture can have multiple gears
+        [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, n_i, topo, phi, 'front', shift_mode);
+    end
     [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f);
     % Calculate maximum drivetrain efficiency (weighted efficiency for front and rear)
     eff_DT_max = (1-split_r_f) * max(max(max(TM_f.eff_DT))) + split_r_f * max(max(max(TM_r.eff_DT)));
@@ -138,26 +147,28 @@ end
 
 
 
-
-
-
-
-
-
 %% VISUALIZE 
 %%%
-% [energy_out_of_battery, energy_losses_motor_r, energy_losses_motor_f, energy_losses_inverter_r, energy_losses_inverter_f, energy_losses_TM_r, energy_losses_TM_f, energy_losses_differential, energy_losses_FD]=CalculateLossDistribution(topo, motor_load_r, motor_r, motor_load_f, motor_f, inverter_r, inverter_f, TM_r, gear_select_r, TM_f, gear_select_f);
+%  [energy_out_of_battery, energy_losses_motor_r, energy_losses_motor_f, energy_losses_inverter_r, energy_losses_inverter_f, energy_losses_TM_r, energy_losses_TM_f, energy_losses_differential, energy_losses_FD]=CalculateLossDistribution(topo, motor_load_r, motor_r, motor_load_f, motor_f, inverter_r, inverter_f, TM_r, gear_select_r, TM_f, gear_select_f, eff_DT_weighted);
 % vis_load_cycle(cycle, operation)  
 % vis_load_cycle_power_comparison(cycle, operation, T_r_load, T_f_load, n_r_load, n_f_load)
 % vis_mot_eff(motor_r, 'rear')  
 % vis_inv_eff(motor_r, inverter_r, 'rear') 
 % vis_drivetrain_eff(motor_r, TM_r, 'rear')
-% vis_transm_eff(TM_r, motor_r, 1)
+% vis_transm_eff(TM_r, motor_r, 2)
 % vis_gears_load_at_tire(motor_r, TM_r, FD_r.i, tire_diam_r, cycle.speed, T_r_load, topo, shift_map_r, 'rear')
 % vis_motor_load(TM_r, motor_r, motor_load_r, 1, 'rear')  % Currently only available for "gear 1", because gear shift algorithm is implemented
 % vis_DT_load(TM_r, motor_r, n_r_load, T_r_load, eff_map_r, 'rear', operation)
 % vis_gear_selection(TM_r, tire_diam_r, shift_map_r, gear_select_r, 'rear')
 % vis_PTO_load_at_shaft(TM_PTO, motor_PTO, cycle.PTO_speed, cycle.PTO_torque)
+
+
+
+
+
+
+
+
 
 
 
@@ -168,9 +179,10 @@ end
 % % Load Cycle
 % % Possible cycles: Plow, Cultivator, Transport, Mower, PowerHarrow, Seeder
 % %operation = 'Transport';
-% operation = ['Transport'];
+% %operation = ['Transport'];
 % %operation = cyc(i);
-% [cycle] = load_cycle(operation);
+% %[cycle] = load_cycle(operation);
+% load("ReferenceCycle_Mowing.mat") 
 % 
 % %% Simulation parameter
 % 
@@ -178,9 +190,9 @@ end
 % % Definition of the desired drivetrain configuration
 % topo = 2; % Drivetrain architecture: 2 motors (axle individual), 4 motors (wheel individual)
 % mot_type = "PSM";   % PSM, IM
-% mot_pwr_r = 0; % Rear motor power in kW
-% mot_pwr_f = 0; % Front motor power in kW
-% n_i = 2; %number of gears
+% mot_pwr_r = 100; % Rear motor power in kW
+% mot_pwr_f = 80; % Front motor power in kW
+% n_i = 1; %number of gears
 % phi = 2.1; % gear step
 % 
 % % Select shift mode
