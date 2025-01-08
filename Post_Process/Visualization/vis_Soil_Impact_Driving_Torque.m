@@ -5,7 +5,7 @@ rec_cycle = readtable(filename);
 
 % Tire
 tire_r=VF650I60R38(400); %Rear Tire
-tire_f=Rear_540I65R34(400); %Front Tire
+tire_f=Front_540I65R24(400); %Front Tire
 
 % tire_r=Rear_420I85R30(400); %Rear Tire
 % tire_f=Front_320I85R20(400); %Front Tire
@@ -14,9 +14,9 @@ rear_axle_load = 0.6;  % Value based on Fendt 718 Vario from Ettl (Axle load der
 tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
 split_r_f = ((1- rear_axle_load) / (rear_axle_load) * tau + 1)^(-1); % Split load
 
-CI= [400, 450, 500]; % Soil
-VEH.m_kg=7500; %mass
-VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; 
+CI= [150 200 250 400 450 500]; % Soil
+VEH.m_kg=6380; %mass
+VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; %
 
 %Slip
 s= slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6),smooth(rec_cycle.SpeedOverGround__m_s_)); %slip
@@ -45,6 +45,7 @@ hold on;
 for i = 1:length(CI)
     tire_r(3) = CI(i);
     [k, rho] = tire_model(VEH.Fwr_kN, s, tire_r); % Tire model
+    
     % Calculate power
     P_Driving_W = cos(theta) * VEH.Fwr_kN * 1000 .* (k + rho) * (2+2*(1-split_r_f)/split_r_f) .* ...
                   rec_cycle.FrontAxleSpeed__km_h_ / 3.6;
@@ -62,7 +63,7 @@ for i = 1:length(CI)
     % Plot in Figure 2
     figure(2);
     plot(rec_cycle.distance_m, P_Driving_W ./ 1000, 'DisplayName', ['Driving Power, CI =', num2str(CI(i))]);
-    xlabel('Distanz [m]');
+    xlabel('Distanz [m]'); xlim([1000,2000])
     ylabel('P_{Driving} [kW]');
 
     figure(3); plot(rec_cycle.distance_m, (P_motor_cycle_W./1000 - 5- P_Driving_W ./ 1000 *1/0.85)*0.95, 'DisplayName', ['PTO Power CI =', num2str(CI(i))]); 
