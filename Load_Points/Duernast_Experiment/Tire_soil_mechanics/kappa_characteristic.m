@@ -1,5 +1,5 @@
 % Define filenames and corresponding labels
-files = {'T018_Schlupf_längs_RH22.csv', 'T016_Schlupf_längs_RH79.csv', 'T020_Schlupf_längs_RH100.csv'};
+files = {'T020_Schlupf_längs_RH100.csv'}; %'T018_Schlupf_längs_RH22.csv', 'T016_Schlupf_längs_RH79.csv', 
 labels = {'RH22', 'RH79', 'RH100'};
 colors = {'b', 'r', 'g'}; % Colors for each dataset
 symbols = {'o', 's', 'd'}; % Different symbols for scatter plots
@@ -46,6 +46,7 @@ for i = 1:length(files)
         % Two-term exponential fit
         exp_fit = fit(s_sort, normalized_force, 'exp2');
         fitted_values = exp_fit(s_sort);
+        fitted_kappa=@(s) exp_fit(s);
     elseif strcmp(fit_type, 'polyfit')
         % Polynomial fit
         coefficients = polyfit(s_sort, normalized_force, poly_degree);
