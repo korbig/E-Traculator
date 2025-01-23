@@ -15,11 +15,11 @@ P_max = 112; % 81 kW for Fendt 211, 112 kW for Fendt 314
 lead_front_wheels = 1.0258; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031
 
 % Load raw data
-data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Sowing.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_DiscHarrow.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Fertilizing.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Mower.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Transport.csv');
+data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Sowing.csv');
+%data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_DiscHarrow.csv');
+%data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Fertilizing.csv');
+%data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Mower.csv');
+%data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Transport.csv');
 
 %data = data(1:20000, :); %limit data length
 
@@ -338,9 +338,9 @@ ylim([0 0.07]);
 %% BACKUP
 
 % Load raw data
-Task = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\314_Saekombination.mat');  
+Task = load('Load_Points/Zyklen_FTM_raw/314_Saekombination.mat');  
 % readtable statt load -> kein abgleich nötig
-data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Sowing.csv');
+data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Sowing.csv');
 % Dynamically get the table name from the struct
 tableName = fieldnames(Task);
 if isempty(tableName)

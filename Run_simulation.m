@@ -14,7 +14,7 @@
 % 05.07.2024
 
 %% Initialization
-addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
+addpath(genpath(pwd)) %add Subfolders to Matlab path
 clear all
 DT_num = 1;  % Start the counter to monitor how many individual drivetrains have been simulated
 

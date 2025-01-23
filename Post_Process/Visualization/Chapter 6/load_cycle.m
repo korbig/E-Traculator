@@ -25,7 +25,7 @@ eff_pto = 0.95;  % values derived from tractor power balance in Renius p. 139
 eff_transmission = 0.85; % values derived from tractor power balance in Renius p. 139 
 
 
-Task = load('E:\Uni\Master´s Thesis\Working\MY_MODEL\Load_Points\' + string(operation) + '.mat');  % Load raw data
+Task = load('Load_Points/' + string(operation) + '.mat');  % Load raw data
 
 n = Task.(operation)(:,2);  % load engine speed
 T = Task.(operation)(:,3);  % load engine torque
