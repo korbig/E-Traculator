@@ -3,20 +3,344 @@ function [cycle] = load_cycle_ftm(operation)
 % This function loads FTM implement cycles from .mat files into the MATLAB Workspace.
 % It computes various tractor parameters such as power, slip, and gradient.
 % The data is used for analyzing tractor performance during specific operations.
-
+clear
 % Constants
-m = 7500; % Mass of Tractor and implement (kg)
+m = 6380; % Mass of Tractor (kg)
 g = 9.81; % Gravitational constant (m/s^2)
 eff_pto = 0.95;  % values derived from tractor power balance in Renius p. 139
 eff_transmission = 0.85; % values derived from tractor power balance in Renius p. 139 
+P_aux_percent = 0.137; % Percentage of Motor Power used for Auxiliary power (kW), 13.7% for Working phases https://doi.org/10.1016/j.biosystemseng.2021.03.015
 P_target = 50; % this is the power value that the cycle is scaled to
-P_max = 81; % 81 kW for Fendt 211, 112 kW for Fendt 314
+P_max = 112; % 81 kW for Fendt 211, 112 kW for Fendt 314
+lead_front_wheels = 1.0258; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031
 
+% Load raw data
+data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Sowing.csv');
+%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_DiscHarrow.csv');
+%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Fertilizing.csv');
+%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Mower.csv');
+%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Transport.csv');
+
+%data = data(1:20000, :); %limit data length
+
+% Extract data
+n = data.EngSpeed__RPM_; % Engine speed (RPM)
+T_percent = data.ActualEngPercentTorque____; % Engine torque (%)
+T_ref = data.EngReferenceTorque__Nm_; % Engine reference torque (Nm)
+speed_over_ground = data.SpeedOverGround__m_s_; % Speed over ground of tractor (m/s)
+wheel_based_speed_f = data.WheelBasedVehicleSpeed__km_h_;
+PTO_speed = data.RearPTOOutputShaftSpeed__RPM_;
+%altitude = data.Altitude_y;
+%RearHitchPosition = data.RearHitchPosition____;
+%RearDraft = data.RearDraft__N_;
+
+% Speed in km/h
+speed_over_ground = speed_over_ground * 3.6;
+
+% Wheel speed at rear axle (slower than front axle)
+wheel_based_speed_r = wheel_based_speed_f/lead_front_wheels; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031
+
+% Gravitational force
+F_weight = m * g;
+F_weight_r = 4060/6380 * F_weight; % mass distribution of empty Fendt 314, measured on scale 
+F_weight_f = 2320/6380 * F_weight;
+
+% Calculate wheel slip
+wheel_slip = ((wheel_based_speed_f - speed_over_ground) ./ wheel_based_speed_f);
+wheel_slip_r = ((wheel_based_speed_r - speed_over_ground) ./ wheel_based_speed_r); %wheel slip at rear axle
+
+wheel_slip(wheel_slip < -1) = -1; % Filter out unrealistic values
+wheel_slip(wheel_slip > 1) = 1; % Set slip > 1 to 1
+wheel_slip_r(wheel_slip_r < -1) = -1; % Filter out unrealistic values
+wheel_slip_r(wheel_slip_r > 1) = 1; % Set slip > 1 to 1
+
+% Calculate actual engine torque (Nm)
+T = T_ref .* T_percent ./ 100;
+
+% Calculate engine power (kW)
+P = T .* n .* (2 * pi) / (60 * 1000); % Power (kW)
+
+
+% Transport cycle: calculation without tire soil interaction
+
+
+
+
+% Calculate net traction
+% Assign CI value depending on operation
+% Typical values: (Renius p.31: Wet soft or loose sandy soils: 450 kN/m2, Stubble at springtime: 700 kN/m2, - Dry soil at wheat harvest: 1200 kN/m2 - Heavy dry soil, uncultivated: 1800 kN/m2
+if strcmp(data.WorkType____{1,1}, 'Säkombination')
+    CI = 450; 
+elseif strcmp(data.WorkType____{1,1}, 'Düngung')
+    CI = 700; 
+elseif strcmp(data.WorkType____{1,1}, 'Mähen')
+    CI = 1300;  
+elseif strcmp(data.WorkType____{1,1}, 'Scheibeneggen')
+    CI = 1300;  
+elseif strcmp(data.WorkType____{1,1}, 'Transport')
+    CI = 10000;  % fictive value, just that the script runs, transport cylce is calculated differently below, as there is no realistic slip and tire soil interaction
+end
+
+% Rear tires: 650/60 R38
+Tire_r.d=(38*25.4+2*650*0.60)/1000; 
+Tire_r.b=0.650;
+Tire_r.CI=CI; % Soil
+Tire_r.delta=(Tire_r.d/2-0.772); % Fendt 314 (https://www.heuver.de/webshop/product/10003631/vf-650-60r38-michelin-axiobib-2-170d-167e-tl-da)
+Tire_r.section_height=(Tire_r.d-0.97)/2; % Fendt 314 (https://www.heuver.de/webshop/product/10003631/vf-650-60r38-michelin-axiobib-2-170d-167e-tl-da)
+
+% Front tires 540/65 R24
+Tire_f.d = (24*25.4+2*540*0.65)/1000;  
+Tire_f.b=0.540;
+Tire_f.CI=CI; % Soil
+Tire_f.delta=(Tire_f.d/2-0.573); % Fendt 314 (https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl)
+Tire_f.section_height=(Tire_f.d-0.6096)/2; % Fendt 314 (https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl)
+
+Bn_r = Tire_r.b*Tire_r.d*(Tire_r.CI*1000)/(F_weight_r/2)*(1+5*Tire_r.delta/Tire_r.section_height)/(1+3*Tire_r.b/Tire_r.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+Bn_f = Tire_f.b*Tire_f.d*(Tire_f.CI*1000)/(F_weight_f/2)*(1+5*Tire_f.delta/Tire_f.section_height)/(1+3*Tire_f.b/Tire_f.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+
+kappa_r = 0.88.*(1-exp(-0.08.*Bn_r)).*(1-exp(-7.*wheel_slip_r))-(1/Bn_r+0.5.*wheel_slip_r./sqrt(Bn_r));
+kappa_r(kappa_r<0) = 0; % negative values for kappa are not expected
+kappa_f = 0.88.*(1-exp(-0.08.*Bn_f)).*(1-exp(-7.*wheel_slip))-(1/Bn_f+0.5.*wheel_slip./sqrt(Bn_f));
+kappa_f(kappa_f<0) = 0; % negative values for kappa are not expected
+
+F_net_traction_r = kappa_r .* F_weight_r; % Tractive force at rear axle (N)
+F_net_traction_f = kappa_f .* F_weight_f; % Tractive force at front axle (N)
+
+% Calculate rolling resistance
+rho_r = (1.2/Bn_r)+(0.5.*wheel_slip_r)./(sqrt(Bn_r)) + 0.03; % Rolling resistance coefficient at rear axle, from Renius p. 31
+rho_f = (1.2/Bn_f)+(0.5.*wheel_slip)./(sqrt(Bn_f)) + 0.03; % Rolling resistance coefficient at front axle, from Renius p. 31
+F_roll_resistance_r = rho_r .* F_weight_r; % Rolling resistance force (N)
+F_roll_resistance_f = rho_f .* F_weight_f; % Rolling resistance force (N)
+
+% Calculate tractive force
+F_tractive_r = F_net_traction_r + F_roll_resistance_r;
+F_tractive_f = F_net_traction_f + F_roll_resistance_f;
+
+% Calculate traction power (kW)
+P_tractive_r = F_tractive_r .* speed_over_ground /3.6 /1000;
+P_tractive_f = F_tractive_f .* speed_over_ground /3.6 /1000;
+
+P_tractive = P_tractive_r + P_tractive_f; %total tractive power
+P_tractive(P_tractive>P) = P(P_tractive>P); %Tractive power can not exceed Motor power
+
+F_tractive = P_tractive*1000*3.6./wheel_based_speed_f;
+
+% Calculate auxiliary power
+P_aux = P_aux_percent.*P;
+
+% Calculate PTO power
+P_PTO = (P - P_tractive / eff_transmission - P_aux) * eff_pto; % PTO Power (kW)
+P_PTO(P_PTO < 0) = 0; % Remove negative PTO power values
+%P_PTO(RearDraft > 0) = 0; % No PTO power when no pulling power
+
+% Plot kappa and rho
+rho_plot = (1.2 / Bn_r) + (0.5 .* linspace(0, 1, 1000)) ./ sqrt(Bn_r) + 0.03;
+kappa_plot = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
+          (1 / Bn_r + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_r));
+tractive_efficiency = kappa_plot./(kappa_plot+rho_plot).*(1-linspace(0, 1, 1000));
+figure; 
+plot(linspace(0, 1, 1000), kappa_plot); % Plot slip vs. kappa
+hold on
+plot(linspace(0, 1, 1000), rho_plot);
+plot(linspace(0, 1, 1000), tractive_efficiency)
+xlim([0 1])
+ylim([0 1])
+grid on; % Add grid to the plot
+xlabel('Slip'); % Label for the x-axis
+ylabel('\kappa, \rho'); % Label for the y-axis
+title('CI: ', CI); % Title of the plot
+legend({'\kappa', '\rho', 'Tractive efficiency'})
+
+
+
+% %plot Powers
+% % Define time vector
+% time = ((1:length(P)) - 1) * 0.1; % % each index corresponds to 0.1 seconds
+% % Adjusted x-axis labels for a segment corresponding to indices 10000 to 15000
+% time_segment = time(10000:15000); % Extract time values for the segment
+% time_segment = time_segment - time_segment(1); % Normalize to start at 0
+% figure
+% plot(time_segment, P(10000:15000))
+% hold on
+% plot(time_segment, P_PTO(10000:15000))
+% plot(time_segment, P_tractive(10000:15000))
+% xlabel ('Time (s)')
+% ylabel ('Power (kW)')
+% legend({'Motor Power', 'PTO Power', 'Tractive Power'}); % Add legend
+% title(data.WorkType____{1});
+
+% If PTO speed value stays exactly the same for 10 consecutive values, PTO
+% is turned off -> set to 0
+count = 1;
+for i = 2:length(PTO_speed)
+    if PTO_speed(i) == PTO_speed(i-1)
+        count = count + 1; % Increment counter if the value is the same as the previous
+        if count >= 10
+            PTO_speed(i-count+1:i) = 0; % Set the values to 0 for the last 'count' elements
+        end
+    else
+        count = 1; % Reset the counter if the value changes
+    end
+end
+
+if strcmp(data.WorkType____{1,1}, 'Düngung')
+    PTO_speed = 1000 * ones(height(data), 1); % PTO speed manually, if no data available
+end
+
+% Calculate PTO torque
+for i = 1:length(P_PTO)
+    if i > length(PTO_speed)
+        break; % Prevents accessing out-of-bound indices
+    end
+    if PTO_speed(i) > 200 % no torque for lower PTO speeds
+        PTO_torque(i) = P_PTO(i) * 60 * 1000 / (2 * pi * PTO_speed(i));
+    else
+        PTO_torque(i) = 0;
+    end
+end
+PTO_torque = PTO_torque(:);
+
+% Assign speed to cycle
+cycle.speed = wheel_based_speed_f; %km/h
+
+% if implement needs PTO
+if ~isnan(max(PTO_speed))
+    cycle.force = F_tractive; %N
+    cycle.traction_power = cycle.speed/3.6 .* cycle.force/1000; %kW
+    cycle.PTO_speed = PTO_speed; %rpm
+    cycle.PTO_torque = PTO_torque; %Nm
+    cycle.PTO_power = cycle.PTO_speed .* cycle.PTO_torque .* (2 * pi) / (60 * 1000); %kW
+    cycle.power = cycle.traction_power + cycle.PTO_power; %kW
+else %implement does not need PTO
+    cycle.force = P .* 3.6 * 1000 ./ cycle.speed;
+    cycle.traction_power = cycle.speed/3.6 .* cycle.force/1000; %kW
+    cycle.power = cycle.traction_power;
+end
+
+
+
+% Scale Cycle
+scaling_factor = max(P) / max(cycle.power);
+cycle.power = cycle.power .* P_target/P_max*scaling_factor; 
+cycle.traction_power = cycle.traction_power .* P_target/P_max*scaling_factor;
+cycle.force = cycle.force .* P_target/P_max*scaling_factor;
+if ~isnan(max(PTO_speed))
+    cycle.PTO_power = cycle.PTO_power .* P_target/P_max*scaling_factor;
+    cycle.PTO_torque = cycle.PTO_torque .* P_target/P_max*scaling_factor;
+end
+
+if max(cycle.speed) > 40 % allow maximum speed of 40 km/h
+    cycle.speed(cycle.speed>47) = 47;
+    cycle.speed = cycle.speed * 40 / max(cycle.speed);
+    cycle.force = cycle.force * max(cycle.speed) / 40;
+end
+
+if strcmp(data.WorkType____{1,1}, 'Transport') % For transport cycle, there is no tire soil interaction -> calculation based on power
+    cycle.force = P .* 3.6 .* 1000 ./ cycle.speed .* (P_target/P_max);
+    cycle.traction_power = P .* (P_target/P_max);
+end
+
+% Cleaning of force values
+max_force = 32623.2;  % Maximum transmittable tire force
+
+% Cut off values that are higher as maximum traction force of tractor
+for j =1 : length(cycle.force)
+    if cycle.force(j) > max_force
+        cycle.force(j) = max_force;
+    end
+end
+
+for i = 1:length(cycle.speed)
+    if cycle.speed(i) <= 0.6
+        cycle.force(i) = 0;
+    end
+end
+
+%% Analyze effects of front wheel lead
+
+% Initialize variables for the range of lead_front_wheels
+lead_front_wheels_range = 1.00:0.01:1.06;
+
+% Preallocate arrays to store average traction forces and wheel slip
+avg_F_net_traction_r = zeros(size(lead_front_wheels_range));
+avg_F_net_traction_f = zeros(size(lead_front_wheels_range));
+avg_wheel_slip_r = zeros(size(lead_front_wheels_range));
+avg_wheel_slip_f = zeros(size(lead_front_wheels_range));
+
+% Loop through each value of lead_front_wheels
+for i = 1:length(lead_front_wheels_range)
+    lead_front_wheels = lead_front_wheels_range(i);
+    
+    % Recalculate rear wheel speed
+    wheel_based_speed_r = wheel_based_speed_f / lead_front_wheels;
+    
+    % Recalculate wheel slip
+    wheel_slip_r = ((wheel_based_speed_r - speed_over_ground) ./ wheel_based_speed_r);
+    wheel_slip_r(wheel_slip_r < -1) = -1;
+    wheel_slip_r(wheel_slip_r > 1) = 1;
+    
+    wheel_slip = ((wheel_based_speed_f - speed_over_ground) ./ wheel_based_speed_f);
+    wheel_slip(wheel_slip < -1) = -1;
+    wheel_slip(wheel_slip > 1) = 1;
+    
+    % Recalculate tractive forces
+    kappa_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* wheel_slip_r)) ...
+              - (1 ./ Bn_r + 0.5 .* wheel_slip_r ./ sqrt(Bn_r));
+    kappa_r(kappa_r < 0) = 0;
+    kappa_r(isnan(kappa_r)) = 0; % Replace NaN with 0 (invalid cases)
+    
+    kappa_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* wheel_slip)) ...
+              - (1 ./ Bn_f + 0.5 .* wheel_slip ./ sqrt(Bn_f));
+    kappa_f(kappa_f < 0) = 0;
+    kappa_f(isnan(kappa_f)) = 0; % Replace NaN with 0 (invalid cases)
+    
+    F_net_traction_r = kappa_r .* F_weight_r;
+    F_net_traction_f = kappa_f .* F_weight_f;
+    
+    % Store average values, ignoring NaN values
+    avg_F_net_traction_r(i) = nanmean(F_net_traction_r);
+    avg_F_net_traction_f(i) = nanmean(F_net_traction_f);
+    avg_wheel_slip_r(i) = nanmean(wheel_slip_r);
+    avg_wheel_slip_f(i) = nanmean(wheel_slip);
+end
+
+% Convert lead range to percentage
+lead_front_wheels_percentage = (lead_front_wheels_range - 1) * 100;
+
+% Plot the results
+figure;
+
+% First tile: Tractive forces
+subplot(2, 1, 1);
+bar(lead_front_wheels_percentage, [avg_F_net_traction_r', avg_F_net_traction_f'], 'stacked');
+xlabel('Lead of Front Wheels (%)');
+ylabel('Average Net Tractive Force (N)');
+legend('Rear Axle', 'Front Axle', 'Location', 'Best');
+title('Effect of Front Wheel Lead on Net Tractive Forces');
+grid on;
+xlim([-0.7 6.7]);
+
+% Second tile: Wheel slip
+subplot(2, 1, 2);
+plot(lead_front_wheels_percentage, avg_wheel_slip_r, '-o', 'DisplayName', 'Rear Axle');
+hold on;
+plot(lead_front_wheels_percentage, avg_wheel_slip_f, '-x', 'DisplayName', 'Front Axle');
+xlabel('Lead of Front Wheels (%)');
+ylabel('Average Wheel Slip');
+legend('Location', 'Best');
+title('Effect of Front Wheel Lead on Wheel Slip');
+grid on;
+xlim([-0.7 6.7]);
+ylim([0 0.07]);
+
+
+
+%% BACKUP
 
 % Load raw data
 Task = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\314_Saekombination.mat');  
-
-
+% readtable statt load -> kein abgleich nötig
+data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Sowing.csv');
 % Dynamically get the table name from the struct
 tableName = fieldnames(Task);
 if isempty(tableName)
@@ -76,19 +400,21 @@ if isempty(colIndex_WheelBasedSpeed)
     error('The column "WheelBasedVehicleSpeed_kmh" was not found in the table.');
 end
 % Extract the data from the identified column
-wheel_based_speed = data{:, colIndex_WheelBasedSpeed} ./ 3.6; % Convert to m/s
+wheel_based_speed_f = data{:, colIndex_WheelBasedSpeed} ./ 3.6; % Convert to m/s
 
 colIndex_PTOSpeed = find(strcmp(data.Properties.VariableNames, 'RearPTOOutputShaftSpeed_RPM'));
 %PTO_speed = data{:, colIndex_PTOSpeed} ./ 8; % PTO speed (RPM) %if PTO
 %speed is wrong by factor 8
 PTO_speed = data{:, colIndex_PTOSpeed};
-%PTO_speed = 1000 * zeros(height(data), 1); % manually, for transport
+
 %PTO_speed = 1000 * ones(height(data), 1); %manually, if no data available
+%PTO_speed = 1000 * zeros(height(data), 1); % manually, for transport
+
 
 RearHitchPosition = data{:, 33};
 RearDraft = data{:, 36};
 distance = data{:, 40}; % Distance (m)
-%status = data{:, 54}; % Status (categorical: working/turning)
+status = data{:, 54}; % Status (categorical: working/turning)
 
 colIndex_alt = find(strcmp(data.Properties.VariableNames, 'Altitude_y'));
 if isempty(colIndex_alt)
@@ -108,7 +434,7 @@ power_RearHitch = -RearDraft .* speedOverGround / 1000;
 power_RearHitch(power_RearHitch < 0) = 0; % Negative pulling power is not valid
 
 % Calculate slip (percentage)
-s = ((wheel_based_speed - speedOverGround) ./ wheel_based_speed) * 100;
+s = ((wheel_based_speed_f - speedOverGround) ./ wheel_based_speed_f) * 100;
 s(s < -10) = NaN; % Filter out unrealistic values
 s(s > 50) = NaN; % Set slip > 50% to NaN
 
@@ -133,7 +459,7 @@ F_tractive_kappa = kappa .* F_weight; % Tractive force (N)
 F_roll_resistance = rho .* F_weight; % Rolling resistance force (N)
 
 % Calculate traction power (kW)
-P_Traction = (F_tractive_kappa + F_roll_resistance) .* wheel_based_speed / 1000;
+P_Traction = (F_tractive_kappa + F_roll_resistance) .* wheel_based_speed_f / 1000;
 
 % Calculate PTO power
 P_aux = 5; % Auxiliary power (kW)
@@ -142,6 +468,7 @@ P_PTO(P_PTO < 0) = 0; % Remove negative PTO power values
 P_PTO(power_RearHitch < 0) = 0; % No PTO power when no pulling power
 
 cycle.PTO_power = P_PTO;
+
 
 % calculate PTO torque
 for i = 1:length(cycle.PTO_power)
@@ -173,7 +500,6 @@ for j = 1 : length(cycle.force)
     end
 end
 cycle.force(isnan(cycle.force)) = 0;
-
 
 
 % Plot the PTO Power
@@ -432,6 +758,64 @@ yticks([0 1]); % Define y-ticks for "turning" and "working"
 yticklabels({'Turning', 'Working'}); % Label y-ticks
 xlabel('Time (s)');
 grid on
+
+
+
+%% Including 4th tile for speed and slip
+figure
+tiledlayout(4,1) % Update layout to 4 tiles
+
+% First Plot: Power
+nexttile
+plot(time_segment, P(10000:15000))
+ylim([0, max(P(10000:15000)) * 1.2]);
+xlabel('Time (s)');
+ylabel('Power (kW)');
+grid on
+
+% Second Plot: Gradient
+nexttile
+plot(time_segment, gradientPercent_smoothed(10000:15000))
+hold on; 
+yline(0, '--k'); 
+ylim([-20 20])
+xlabel('Time (s)');
+ylabel('Gradient of terrain (%)');
+grid on
+
+% Third Plot: Tractor State
+nexttile
+% Convert categorical to numeric: "working" = 1, "turning" = 0
+status_numeric = double(status(10000:15000) == "working"); 
+
+% Plot state as a step plot
+stairs(time_segment, status_numeric, 'LineWidth', 1.5)
+ylim([-0.5 1.5]) % Adjust y-limits 
+yticks([0 1]); % Define y-ticks for "turning" and "working"
+yticklabels({'Turning', 'Working'}); % Label y-ticks
+xlabel('Time (s)');
+grid on
+
+% Fourth Plot: Speed and Wheel Slip
+nexttile
+yyaxis left
+plot(time_segment, speedOverGround(10000:15000)) 
+ylabel('Speed (m/s)', 'Color', 'k');
+ylim([0, max(speedOverGround(10000:15000)) * 1.2]);
+ax=gca;
+ax.YAxis(1).Color = 'k';
+
+yyaxis right
+plot(time_segment, s(10000:15000), 'k') % Plot wheel slip in black
+ylabel('Wheel Slip (%)', 'Color', 'k');
+ylim([0, max(s(10000:15000)) * 1.2]);
+ax=gca;
+ax.YAxis(2).Color = 'k';
+
+xlabel('Time (s)');
+grid on
+legend({'Speed', 'Wheel Slip'}, 'Location', 'best');
+
 
 %% Plot PTO speed from data, engine speed, engine speed/PTO-ratio
 figure
