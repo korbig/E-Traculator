@@ -1,5 +1,5 @@
 % Define filenames and corresponding labels
-files = {'T020_Schlupf_längs_RH100.csv'}; %'T018_Schlupf_längs_RH22.csv', 'T016_Schlupf_längs_RH79.csv', 
+files = {'T016_Schlupf_längs_RH79.csv'}; %'T018_Schlupf_längs_RH22.csv', 'T016_Schlupf_längs_RH79.csv', 'T020_Schlupf_längs_RH100.csv'
 labels = {'RH22', 'RH79', 'RH100'};
 colors = {'b', 'r', 'g'}; % Colors for each dataset
 symbols = {'o', 's', 'd'}; % Different symbols for scatter plots
@@ -24,7 +24,7 @@ for i = 1:length(files)
     data = readtable(files{i});
     
     % Extract relevant variables
-    RearDraft = -(data.RearDraft); % Rear draft force (N)
+    RearDraft = -((data.RearDraft)); % Rear draft force (N)
     F_w = m_kg * 9.81;
     
     % Calculate slip

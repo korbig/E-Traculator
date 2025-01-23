@@ -2,7 +2,7 @@
 % the end, the data can be plotted. The rest is similar to the function
 % Run_simulation.m
 
-addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
+addpath(genpath(pwd)) %add Subfolders to Matlab path
 %% CYCLE
 % close all;
 % Load Cycle

@@ -15,13 +15,18 @@ tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.
 split_r_f = ((1- rear_axle_load) / (rear_axle_load) * tau + 1)^(-1); % Split load
 
 CI= [400 450 500]; % Soil
-VEH.m_kg=7500; %mass
+VEH.m_kg=6380; %mass
+VEH.lead_fw=1.0258; % lead of front wheels 2.58% (Matteti)
 VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; %
 VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
 %Slip
-s= slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6),smooth(rec_cycle.SpeedOverGround__m_s_)); %slip
-s(s>0.5)=0.5;
-s(s<0)=0;
+s_f= movmean(slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6),smooth(rec_cycle.SpeedOverGround__m_s_)),100); %slip
+s_f(s_f>1)=1;
+s_f(s_f<0)=0;
+
+s_r= movmean(slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6./VEH.lead_fw),smooth(rec_cycle.SpeedOverGround__m_s_)),100); %slip
+s_r(s_r>1)=1;
+s_r(s_r<0)=0;
 
 rec_cycle.distance_m=(rec_cycle.GroundBasedImplementDistance__mm_-rec_cycle.GroundBasedImplementDistance__mm_(1))/1000; % distance
 theta= atan([0;smooth(diff(rec_cycle.Altitude_y)) ./ smooth(diff(rec_cycle.distance_m))]); % gradient
@@ -45,18 +50,20 @@ hold on;
 for i = 1:length(CI)
     tire_r(3) = CI(i);
     tire_f(3) = CI(i);
-    [kr, rhor] = tire_model(VEH.Fwr_kN, s, tire_r); % Tire model
-    [kf, rhof] = tire_model(VEH.Fwf_kN, s, tire_f); % Tire model
+    [kr, rhor] = tire_model(VEH.Fwr_kN, s_r, tire_r); % Tire model
+    [kf, rhof] = tire_model(VEH.Fwf_kN, s_f, tire_f); % Tire model
     
     % Calculate power
-    P_Driving_W = cos(theta) * 1000 *2.* (VEH.Fwr_kN*(kr + rhor)+VEH.Fwf_kN*(kf+rhof)) .* rec_cycle.FrontAxleSpeed__km_h_ ./ 3.6;
+    P_Driving_W = cos(theta) * 1000 *2.* (VEH.Fwr_kN*(kr + rhor)+VEH.Fwf_kN*(kf+rhof)) .* (rec_cycle.FrontAxleSpeed__km_h_ ./ 3.6);
     
     % Sort Slip
-    [s_sorted, indices] = sort(s);
-    
+    [s_sorted_f, indices_f] = sort(s_f);
+    [s_sorted_r, indices_r] = sort(s_r);
+
     % Plot in Figure 1
     figure(1);
-    plot(s_sorted, kr(indices), 'DisplayName', ['CI =', num2str(CI(i))]);
+    plot(s_sorted_f, kf(indices_f), 'DisplayName', ['fw, CI =', num2str(CI(i))]);
+    plot(s_sorted_r, kf(indices_r), 'DisplayName', ['rw, CI =', num2str(CI(i))]);
     xlim([0, 0.3]);  
     xlabel('Schlupf');
     ylabel('$\kappa$', 'Interpreter', 'latex');
@@ -67,7 +74,7 @@ for i = 1:length(CI)
     xlabel('Distanz [m]'); xlim([1000,2000])
     ylabel('P_{Driving} [kW]');
     
-    P_PTO_kW=movmean((P_motor_cycle_W./1000 - 0 - P_Driving_W ./ 1000 *1/0.85)*0.95,20); % PTO Power
+    P_PTO_kW=movmean((P_motor_cycle_W./1000 - 4.5 - P_Driving_W ./ 1000 *1/0.76)*0.95,20); % PTO Power
     P_PTO_kW(P_PTO_kW<0)=0;
     figure(3); plot(rec_cycle.distance_m, P_PTO_kW, 'DisplayName', ['PTO Power CI =', num2str(CI(i))]); 
     xlabel('Distanz [m]'); xlim([2000,3000])
@@ -77,7 +84,7 @@ end
 sl=linspace(0,20,length(rec_cycle.distance_m))';
 figure(2);
 plot(rec_cycle.distance_m, P_motor_cycle_W./1000 , '-k', 'DisplayName', 'Motor power'); 
-plot(rec_cycle.distance_m,(2.205 * 10^-6 .* (s*100).^3 - 4.206 * 10^-4 .* (s*100).^2 + 0.02591 .* (s*100) + 0.005).*cos(theta) * VEH.Fwr_kN *(2+2*(1-split_r_f)/split_r_f) .* rec_cycle.FrontAxleSpeed__km_h_ / 3.6,'DisplayName', ['Lukas Driving Power']);
+plot(rec_cycle.distance_m,(2.205 * 10^-6 .* (s_f*100).^3 - 4.206 * 10^-4 .* (s_f*100).^2 + 0.02591 .* (s_f*100) + 0.005).*cos(theta) * VEH.Fwr_kN *(2+2*(1-split_r_f)/split_r_f) .* rec_cycle.FrontAxleSpeed__km_h_ / 3.6,'DisplayName', ['Lukas Driving Power']);
 figure(1);
 plot(sl./100,2.205 * 10^-6 .* sl.^3 - 4.206 * 10^-4 .* sl.^2 + 0.02591 .* sl + 0.005,'DisplayName', ['Lukas Slip Curve'])
 

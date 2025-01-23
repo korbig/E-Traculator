@@ -75,7 +75,7 @@ ylabel('c_r');
 ylim([0 max(c_r(~isnan(c_r)))*1.1]);
 xlim([20 35])
 % Mittelwert von c_r (unter Ausschluss von NaN)
-c_r_mean = nanmean(c_r);
+c_r_mean = nanmean(c_r(100:500));
 yline(c_r_mean,'r') ,legend('c_r','mean c_r')
 % Ausgabe des Ergebnisses
 disp(['Mittlerer Rollwiderstandskoeffizient c_r: ', num2str(c_r_mean)]);
