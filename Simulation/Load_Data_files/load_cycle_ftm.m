@@ -15,50 +15,51 @@ P_max = 112; % 81 kW for Fendt 211, 112 kW for Fendt 314
 lead_front_wheels = 1.0369; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031, 3.69% Source: Dürnast Werkstatt
 
 % Load raw data
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Sowing.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_DiscHarrow.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Fertilizing.csv');
-%data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Mower.csv');
-data = readtable('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Zyklen_FTM_raw\New_Cycles\314_Transport.csv');
+%data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Sowing.csv');
+% data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_DiscHarrow.csv');
+% data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Fertilizing.csv');
+% data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Mower.csv');
+ data = readtable('Load_Points/Zyklen_FTM_raw/New_Cycles/314_Transport.csv');
+
 
 % data = data(1:20000, :); %limit data length
 
 % Extract data
-n = data.EngSpeed__RPM_; % Engine speed (RPM)
+n_rpm = data.EngSpeed__RPM_; % Engine speed (RPM)
 T_percent = data.ActualEngPercentTorque____; % Engine torque (%)
-T_ref = data.EngReferenceTorque__Nm_; % Engine reference torque (Nm)
-speed_over_ground = data.SpeedOverGround__m_s_; % Speed over ground of tractor (m/s)
-wheel_based_speed_f = data.WheelBasedVehicleSpeed__km_h_;
-PTO_speed = data.RearPTOOutputShaftSpeed__RPM_;
+T_ref_Nm = data.EngReferenceTorque__Nm_; % Engine reference torque (Nm)
+speed_over_ground_kmh = data.SpeedOverGround__m_s_; % Speed over ground of tractor (m/s)
+wheel_based_speed_f_kmh = data.WheelBasedVehicleSpeed__km_h_;
+PTO_speed_rpm = data.RearPTOOutputShaftSpeed__RPM_;
 %altitude = data.Altitude_y;
 %RearHitchPosition = data.RearHitchPosition____;
-%RearDraft = data.RearDraft__N_;
+RearDraft_N = data.RearDraft__N_;
 
 % Speed in km/h
-speed_over_ground = speed_over_ground * 3.6;
+speed_over_ground_kmh = speed_over_ground_kmh * 3.6;
 
 % Wheel speed at rear axle (slower than front axle)
-wheel_based_speed_r = wheel_based_speed_f/lead_front_wheels; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031
+wheel_based_speed_r_kmh = wheel_based_speed_f_kmh/lead_front_wheels; % Lead of front wheels:  2.58%, doi:10.4081/jae.2020.1031
 
 % Gravitational force
-F_weight = m * g;
-F_weight_r = 4060/6380 * F_weight; % mass distribution of empty Fendt 314, measured on scale 
-F_weight_f = 2320/6380 * F_weight;
+F_weight_N = m * g;
+F_weight_r_N = 4060/6380 * F_weight_N; % mass distribution of empty Fendt 314, measured on scale 
+F_weight_f_N = 2320/6380 * F_weight_N;
 
 % Calculate wheel slip
-wheel_slip = ((wheel_based_speed_f - speed_over_ground) ./ wheel_based_speed_f);
-wheel_slip_r = ((wheel_based_speed_r - speed_over_ground) ./ wheel_based_speed_r); %wheel slip at rear axle
+wheel_slip_f = ((wheel_based_speed_f_kmh - speed_over_ground_kmh) ./ wheel_based_speed_f_kmh);
+wheel_slip_r = ((wheel_based_speed_r_kmh - speed_over_ground_kmh) ./ wheel_based_speed_r_kmh); %wheel slip at rear axle
 
-wheel_slip(wheel_slip < -1) = -1; % Filter out unrealistic values
-wheel_slip(wheel_slip > 1) = 1; % Set slip > 1 to 1
+wheel_slip_f(wheel_slip_f < -1) = -1; % Filter out unrealistic values
+wheel_slip_f(wheel_slip_f > 1) = 1; % Set slip > 1 to 1
 wheel_slip_r(wheel_slip_r < -1) = -1; % Filter out unrealistic values
 wheel_slip_r(wheel_slip_r > 1) = 1; % Set slip > 1 to 1
 
 % Calculate actual engine torque (Nm)
-T = T_ref .* T_percent ./ 100;
+T_Nm = T_ref_Nm .* T_percent ./ 100;
 
 % Calculate engine power (kW)
-P = T .* n .* (2 * pi) / (60 * 1000); % Power (kW)
+P_kW = T_Nm .* n_rpm .* (2 * pi) / (60 * 1000); % Power (kW)
 
 % Calculate net traction
 % Assign CI value depending on operation
@@ -76,75 +77,76 @@ elseif strcmp(data.WorkType____{1,1}, 'Transport')
 end
 
 % Rear tires: 650/60 R38
-Tire_r.d=(38*25.4+2*650*0.60)/1000; 
-Tire_r.b=0.650;
+Tire_r.d=1.735; % Fendt 314 (https://www.heuver.de/webshop/product/b65060038midxeo00/vf-650-60r38-michelin-xeobib-155d-tl)
+Tire_r.b=0.677;
 Tire_r.CI=CI; % Soil
-Tire_r.delta=(Tire_r.d/2-0.772); % Fendt 314 (https://www.heuver.de/webshop/product/10003631/vf-650-60r38-michelin-axiobib-2-170d-167e-tl-da)
-Tire_r.section_height=(Tire_r.d-0.97)/2; % Fendt 314 (https://www.heuver.de/webshop/product/10003631/vf-650-60r38-michelin-axiobib-2-170d-167e-tl-da)
+Tire_r.delta=(Tire_r.d/2-0.749); 
+Tire_r.section_height=0.6*Tire_r.b;
 
 % Front tires 540/65 R24
-Tire_f.d = (24*25.4+2*540*0.65)/1000;  
-Tire_f.b=0.540;
+Tire_f.d=1.312;  % Fendt 314 (https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl)
+Tire_f.b=0.532;
 Tire_f.CI=CI; % Soil
-Tire_f.delta=(Tire_f.d/2-0.573); % Fendt 314 (https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl)
-Tire_f.section_height=(Tire_f.d-0.6096)/2; % Fendt 314 (https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl)
+Tire_f.delta=(Tire_f.d/2-0.573); 
+Tire_f.section_height=0.65*Tire_f.b; 
 
-Bn_r = Tire_r.b*Tire_r.d*(Tire_r.CI*1000)/(F_weight_r/2)*(1+5*Tire_r.delta/Tire_r.section_height)/(1+3*Tire_r.b/Tire_r.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
-Bn_f = Tire_f.b*Tire_f.d*(Tire_f.CI*1000)/(F_weight_f/2)*(1+5*Tire_f.delta/Tire_f.section_height)/(1+3*Tire_f.b/Tire_f.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+Bn_r = Tire_r.b*Tire_r.d*(Tire_r.CI*1000)/(F_weight_r_N/2)*(1+5*Tire_r.delta/Tire_r.section_height)/(1+3*Tire_r.b/Tire_r.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+Bn_f = Tire_f.b*Tire_f.d*(Tire_f.CI*1000)/(F_weight_f_N/2)*(1+5*Tire_f.delta/Tire_f.section_height)/(1+3*Tire_f.b/Tire_f.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
 
 kappa_r = 0.88.*(1-exp(-0.08.*Bn_r)).*(1-exp(-7.*wheel_slip_r))-(1/Bn_r+0.5.*wheel_slip_r./sqrt(Bn_r));
 kappa_r(kappa_r<0) = 0; % negative values for kappa are not expected
-kappa_f = 0.88.*(1-exp(-0.08.*Bn_f)).*(1-exp(-7.*wheel_slip))-(1/Bn_f+0.5.*wheel_slip./sqrt(Bn_f));
+kappa_f = 0.88.*(1-exp(-0.08.*Bn_f)).*(1-exp(-7.*wheel_slip_f))-(1/Bn_f+0.5.*wheel_slip_f./sqrt(Bn_f));
 kappa_f(kappa_f<0) = 0; % negative values for kappa are not expected
 
-F_net_traction_r = kappa_r .* F_weight_r; % Tractive force at rear axle (N)
-F_net_traction_f = kappa_f .* F_weight_f; % Tractive force at front axle (N)
+F_net_traction_r_N = kappa_r .* F_weight_r_N; % Tractive force at rear axle (N)
+F_net_traction_f_N = kappa_f .* F_weight_f_N; % Tractive force at front axle (N)
 
 % Calculate rolling resistance
 rho_r = (1.2/Bn_r)+(0.5.*wheel_slip_r)./(sqrt(Bn_r)) + 0.03; % Rolling resistance coefficient at rear axle, from Renius p. 31
-rho_f = (1.2/Bn_f)+(0.5.*wheel_slip)./(sqrt(Bn_f)) + 0.03; % Rolling resistance coefficient at front axle, from Renius p. 31
-F_roll_resistance_r = rho_r .* F_weight_r; % Rolling resistance force (N)
-F_roll_resistance_f = rho_f .* F_weight_f; % Rolling resistance force (N)
+rho_f = (1.2/Bn_f)+(0.5.*wheel_slip_f)./(sqrt(Bn_f)) + 0.03; % Rolling resistance coefficient at front axle, from Renius p. 31
+F_roll_resistance_r_N = rho_r .* F_weight_r_N; % Rolling resistance force (N)
+F_roll_resistance_f_N = rho_f .* F_weight_f_N; % Rolling resistance force (N)
 
 % Calculate tractive force
-F_tractive_r = F_net_traction_r + F_roll_resistance_r;
-F_tractive_f = F_net_traction_f + F_roll_resistance_f;
+F_tractive_r = F_net_traction_r_N + F_roll_resistance_r_N;
+F_tractive_f = F_net_traction_f_N + F_roll_resistance_f_N;
 
 % Calculate traction power (kW)
-P_tractive_r = F_tractive_r .* speed_over_ground /3.6 /1000;
-P_tractive_f = F_tractive_f .* speed_over_ground /3.6 /1000;
+P_tractive_r_kW = F_tractive_r .* wheel_based_speed_r_kmh /3.6 /1000;
+P_tractive_f_kW = F_tractive_f .* wheel_based_speed_f_kmh /3.6 /1000;
 
-P_tractive = P_tractive_r + P_tractive_f; %total tractive power
-P_tractive(P_tractive>P) = P(P_tractive>P); %Tractive power can not exceed Motor power
+P_tractive_kW = P_tractive_r_kW + P_tractive_f_kW; %total tractive power
+P_tractive_kW ((P_tractive_kW ./ eff_transmission) > P_kW) = P_kW ((P_tractive_kW ./ eff_transmission) > P_kW) .* eff_transmission; %Tractive power can not exceed Motor power
 
-F_tractive = P_tractive*1000*3.6./wheel_based_speed_f;
+F_tractive_N = P_tractive_kW*1000*3.6./wheel_based_speed_f_kmh;
 
 % Calculate auxiliary power
-P_aux = P_aux_percent.*P;
+P_aux_kW = P_aux_percent.*P_kW;
 
 % Calculate PTO power
-P_PTO = (P - P_tractive / eff_transmission - P_aux) * eff_pto; % PTO Power (kW)
-P_PTO(P_PTO < 0) = 0; % Remove negative PTO power values
+P_PTO_kW = (P_kW - P_tractive_kW / eff_transmission - P_aux_kW) * eff_pto; % PTO Power (kW)
+P_PTO_kW(P_PTO_kW < 0) = 0; % Remove negative PTO power values
 %P_PTO(RearDraft > 0) = 0; % No PTO power when no pulling power
 
 % Plot kappa and rho
-rho_plot = (1.2 / Bn_r) + (0.5 .* linspace(0, 1, 1000)) ./ sqrt(Bn_r) + 0.03;
-kappa_plot = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
-          (1 / Bn_r + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_r));
-tractive_efficiency = kappa_plot./(kappa_plot+rho_plot).*(1-linspace(0, 1, 1000));
-figure; 
-plot(linspace(0, 1, 1000), kappa_plot); % Plot slip vs. kappa
-hold on
-plot(linspace(0, 1, 1000), rho_plot);
-plot(linspace(0, 1, 1000), tractive_efficiency)
-xlim([0 1])
-ylim([0 1])
-grid on; % Add grid to the plot
-xlabel('Slip'); % Label for the x-axis
-ylabel('\kappa, \rho'); % Label for the y-axis
-title('CI: ', CI); % Title of the plot
-legend({'\kappa', '\rho', 'Tractive efficiency'})
-
+% rho_plot = (1.2 / Bn_r) + (0.5 .* linspace(0, 1, 1000)) ./ sqrt(Bn_r) + 0.03;
+% kappa_plot_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
+%           (1 / Bn_r + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_r));
+% kappa_plot_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
+%           (1 / Bn_f + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_f));
+% tractive_efficiency = kappa_plot_r./(kappa_plot_r+rho_plot).*(1-linspace(0, 1, 1000));
+% figure; 
+% plot(linspace(0, 1, 1000), kappa_plot_r); % Plot slip vs. kappa
+% hold on
+% plot(linspace(0, 1, 1000), rho_plot);
+% plot(linspace(0, 1, 1000), tractive_efficiency)
+% xlim([0 1])
+% ylim([0 1])
+% grid on; % Add grid to the plot
+% xlabel('Slip'); % Label for the x-axis
+% ylabel('\kappa, \rho'); % Label for the y-axis
+% title('CI: ', CI); % Title of the plot
+% legend({'\kappa', '\rho', 'Tractive efficiency'})
 
 
 % %plot Powers
@@ -166,11 +168,11 @@ legend({'\kappa', '\rho', 'Tractive efficiency'})
 % If PTO speed value stays exactly the same for 10 consecutive values, PTO
 % is turned off -> set to 0
 count = 1;
-for i = 2:length(PTO_speed)
-    if PTO_speed(i) == PTO_speed(i-1)
+for i = 2:length(PTO_speed_rpm)
+    if PTO_speed_rpm(i) == PTO_speed_rpm(i-1)
         count = count + 1; % Increment counter if the value is the same as the previous
         if count >= 10
-            PTO_speed(i-count+1:i) = 0; % Set the values to 0 for the last 'count' elements
+            PTO_speed_rpm(i-count+1:i) = 0; % Set the values to 0 for the last 'count' elements
         end
     else
         count = 1; % Reset the counter if the value changes
@@ -178,16 +180,16 @@ for i = 2:length(PTO_speed)
 end
 
 if strcmp(data.WorkType____{1,1}, 'Düngung')
-    PTO_speed = 1000 * ones(height(data), 1); % PTO speed manually, if no data available
+    PTO_speed_rpm = 1000 * ones(height(data), 1); % PTO speed manually, if no data available
 end
 
 % Calculate PTO torque
-for i = 1:length(P_PTO)
-    if i > length(PTO_speed)
+for i = 1:length(P_PTO_kW)
+    if i > length(PTO_speed_rpm)
         break; % Prevents accessing out-of-bound indices
     end
-    if PTO_speed(i) > 200 % no torque for lower PTO speeds
-        PTO_torque(i) = P_PTO(i) * 60 * 1000 / (2 * pi * PTO_speed(i));
+    if PTO_speed_rpm(i) > 200 % no torque for lower PTO speeds
+        PTO_torque(i) = P_PTO_kW(i) * 60 * 1000 / (2 * pi * PTO_speed_rpm(i));
     else
         PTO_torque(i) = 0;
     end
@@ -195,25 +197,28 @@ end
 PTO_torque = PTO_torque(:);
 
 % Assign speed to cycle
-cycle.speed = wheel_based_speed_f; %km/h
+cycle.speed = wheel_based_speed_f_kmh; %km/h
 
 % if implement needs PTO
-if ~isnan(max(PTO_speed))
-    cycle.force = F_tractive; %N
+if ~isnan(max(PTO_speed_rpm))
+    cycle.force = F_tractive_N; %N
     cycle.traction_power = cycle.speed/3.6 .* cycle.force/1000; %kW
-    cycle.PTO_speed = PTO_speed; %rpm
+    cycle.PTO_speed = PTO_speed_rpm; %rpm
     cycle.PTO_torque = PTO_torque; %Nm
     cycle.PTO_power = cycle.PTO_speed .* cycle.PTO_torque .* (2 * pi) / (60 * 1000); %kW
     cycle.power = cycle.traction_power + cycle.PTO_power; %kW
 else %implement does not need PTO
-    cycle.force = P .* 3.6 * 1000 ./ cycle.speed;
-    cycle.traction_power = cycle.speed/3.6 .* cycle.force/1000; %kW
-    cycle.power = cycle.traction_power;
+     cycle.force = F_tractive_N;
+     cycle.traction_power = cycle.speed/3.6 .* cycle.force/1000; %kW
+     cycle.power = cycle.traction_power;
+     cycle.PTO_speed = zeros(length(cycle.force), 1);
+     cycle.PTO_torque = zeros(length(cycle.force), 1);
+     cycle.PTO_power = zeros(length(cycle.force), 1);
 end
 
 % Added for LDS @MarkusPointner
-cycle.RearDraft_N = data.RearDraft__N_; % Implement rear draft
-cycle.speed_over_ground_kmh = speed_over_ground; % tractor velocity
+cycle.RearDraft_N = RearDraft_N; % Implement rear draft
+cycle.speed_over_ground_kmh = speed_over_ground_kmh; % tractor velocity
 
 % Check if 'Altitude_y' exists in the table
 if ismember('Altitude_y', data.Properties.VariableNames)
@@ -228,20 +233,18 @@ cycle.distance_m = data.GroundBasedMachineDistance__m_; % distance
 cycle.status_numeric = double(data.Status____ == "working");
 
 % Scale Cycle
-scaling_factor = max(P) / max(cycle.power);
-cycle.power = cycle.power .* P_target/P_max*scaling_factor; 
-cycle.traction_power = cycle.traction_power .* P_target/P_max*scaling_factor;
-cycle.RearDraft_N = cycle.RearDraft_N.* P_target/P_max*scaling_factor; 
-cycle.force = cycle.force .* P_target/P_max*scaling_factor;
-if ~isnan(max(PTO_speed))
-    cycle.PTO_power = cycle.PTO_power .* P_target/P_max*scaling_factor;
-    cycle.PTO_torque = cycle.PTO_torque .* P_target/P_max*scaling_factor;
+cycle.power = cycle.power .* P_target/P_max; 
+cycle.traction_power = cycle.traction_power .* P_target/P_max;
+cycle.force = cycle.force .* P_target/P_max;
+if ~isnan(max(PTO_speed_rpm))
+    cycle.PTO_power = cycle.PTO_power .* P_target/P_max;
+    cycle.PTO_torque = cycle.PTO_torque .* P_target/P_max;
 end
 
 
 if strcmp(data.WorkType____{1,1}, 'Transport') % For transport cycle, there is no tire soil interaction -> calculation based on power
-    cycle.force = P .* 3.6 .* 1000 ./ cycle.speed .* (P_target/P_max);
-    cycle.traction_power = P .* (P_target/P_max);
+    cycle.force = P_kW .* eff_transmission.* 3.6 .* 1000 ./ cycle.speed .* (P_target/P_max);
+    cycle.traction_power = P_kW .* eff_transmission .* (P_target/P_max);
 end
 
 
@@ -255,7 +258,7 @@ end
 
 
 % Cleaning of force values
-max_force = 32623.2;  % Maximum transmittable tire force
+max_force = (1.00+0.02)*F_weight_r_N;  % Maximum transmittable tire force in transport cycle
 
 % Cut off values that are higher as maximum traction force of tractor
 for j =1 : length(cycle.force)
@@ -272,15 +275,15 @@ end
 
 % Store cycle
 if strcmp(data.WorkType____{1,1}, 'Säkombination')
-    save ('Load_Points\Seeder_ftm', 'cycle');
+    save ('Load_Points/Seeder_ftm', 'cycle');
 elseif strcmp(data.WorkType____{1,1}, 'Düngung')
-    save ('Load_Points\Fertilizer_ftm', 'cycle');
+    save ('Load_Points/Fertilizer_ftm', 'cycle');
 elseif strcmp(data.WorkType____{1,1}, 'Mähen')
-    save ('Load_Points\Mower_ftm', 'cycle');
+    save ('Load_Points/Mower_ftm', 'cycle');
 elseif strcmp(data.WorkType____{1,1}, 'Scheibeneggen')
-    save ('Load_Points\Disc_Harrow_ftm', 'cycle');
+    save ('Load_Points/Disc_Harrow_ftm', 'cycle');
 elseif strcmp(data.WorkType____{1,1}, 'Transport')
-    save ('Load_Points\Transport_ftm', 'cycle');
+    save ('Load_Points/Transport_ftm', 'cycle');
 end
 
 
