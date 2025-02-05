@@ -17,6 +17,7 @@ load("ReferenceCycle.mat")
 
 %% !!!
 % Definition of the desired drivetrain configuration
+timestep = 0.1;
 topo = Topology; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
 mot_type = Motor_Type;   % PSM, IM
 mot_pwr_r = Motor_Power_Rear; % Rear motor power in kW
@@ -84,7 +85,7 @@ if topo == 1 % Central motor configuration
     [inverter_central] = load_inverter(mot_pwr_central, mot_type);
     [FD, TM, shift_map, eff_map] = Drivetrain_Design(motor_central, inverter_central, n_r_max, n_i, topo, phi, 'central', shift_mode);
     % Calculate drivetrain efficiency with central motor
-    [motor_load, eff_DT, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD.i, TM, topo, shift_map);
+    [motor_load, eff_DT, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD.i, TM, topo, shift_map, timestep);
     eff_DT_max = max(max(max(TM.eff_DT))); % Max efficiency for central motor
     Energy_Consumed = motor_load.E;
 
@@ -100,7 +101,7 @@ else % Axle-near motor or wheel-near motor configuration
 [FD_r, TM_r, shift_map_r, eff_map_r] = Drivetrain_Design(motor_r, inverter_r, n_r_max, n_i, topo, phi, 'rear', shift_mode);
 
 %Call drivetrain function with gear shift algorithm
-[motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r, eff_DT_weighted_r] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r);
+[motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r, eff_DT_weighted_r] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r, timestep);
 
 % Calculate front motor if 4WD architecture
 if mot_pwr_f > 0  % for 4WD
@@ -113,7 +114,7 @@ if mot_pwr_f > 0  % for 4WD
         % Wheel individual architecture can have multiple gears
         [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, n_i, topo, phi, 'front', shift_mode);
     end
-    [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f);
+    [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f, timestep);
     % Calculate maximum drivetrain efficiency (weighted efficiency for front and rear)
     eff_DT_max = (1-split_r_f) * max(max(max(TM_f.eff_DT))) + split_r_f * max(max(max(TM_r.eff_DT)));
     % Calculate drivetrain efficiency weighted with delivered Power (weighted efficiency for front and rear, 4WD)

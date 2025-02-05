@@ -1,13 +1,12 @@
 % List of struct names
-PowerHarrow = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\PowerHarrow_ftm.mat').cycle;
-Fertilizing = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Fertilizing_ftm.mat').cycle;
-Seeder = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Seeder_ftm.mat').cycle;
-Mower = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Mower_cycle.mat').cycle;
-Transport = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\Transport_ftm.mat').cycle;
-ReferenceCycle = load('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\Load_Points\ReferenceCycle.mat').cycle;
+DiscHarrow = load('Load_Points\Disc_Harrow_ftm.mat').cycle;
+Fertilizing = load('Load_Points\Fertilizer_ftm.mat').cycle;
+Seeder = load('Load_Points\Seeder_ftm.mat').cycle;
+Mower = load('Load_Points\Mower_ftm.mat').cycle;
+Transport = load('Load_Points\Transport_ftm.mat').cycle;
+ReferenceCycle = load('Load_Points\ReferenceCycle.mat').cycle;
 
-
-cycleNames = {'PowerHarrow', 'Fertilizing', 'Seeder', 'Mower', 'Transport', 'ReferenceCycle'};
+cycleNames = {'DiscHarrow', 'Fertilizing', 'Seeder', 'Mower', 'Transport', 'ReferenceCycle'};
 
 % Initialize arrays to store average and maximum speeds
 averageSpeeds = zeros(1, length(cycleNames));
@@ -32,14 +31,174 @@ ylabel('Speed (km/h)');
 ylim([0 42]);
 grid on;
 
-% Create a grouped bar plot for powers
+
+% Create violin plot for speeds
+% Initialize a cell array to store speed data for each cycle
+speedData = cell(1, length(cycleNames));
+
+% Gather speed data for each cycle
+for i = 1:length(cycleNames)
+    cycleData = eval(cycleNames{i}); % Access the struct dynamically
+    speedData{i} = cycleData.speed;  % Store speed data
+end
+
+% Violin plot that takes into account different lengths of cycles
+
+% Target number of data points for each group
+targetLength = 20000;
+
+% Initialize a cell array to store normalized speed data for each cycle
+normalizedSpeedData = cell(1, length(cycleNames));
+
+% Normalize the length of each cycle's speed data
+for i = 1:length(cycleNames)
+    cycleData = eval(cycleNames{i}); % Access the struct dynamically
+    originalData = cycleData.speed;  % Extract original speed data
+    nPoints = length(originalData);
+
+    if nPoints >= targetLength
+        % Trim to the first 20,000 points if longer
+        normalizedSpeedData{i} = originalData(1:targetLength);
+    else
+        % Repeat the data to reach 20,000 points if shorter
+        repeatFactor = ceil(targetLength / nPoints);
+        extendedData = repmat(originalData, repeatFactor, 1); % Repeat the data
+        normalizedSpeedData{i} = extendedData(1:targetLength); % Trim to 20,000 points
+    end
+end
+
+% Prepare data for plotting
+allSpeeds = cell2mat(normalizedSpeedData'); % Combine normalized speed data
+groupLabels = repelem(1:length(cycleNames), targetLength); % Group labels for each cycle
+
+% Calculate average speed for each cycle
+averageSpeeds = cellfun(@mean, normalizedSpeedData);
+
+% Create the swarm plot
 figure;
-barData = [averagePowers; maximumPowers]';
-bar(barData);
-legend({'Average Power', 'Maximum Power'}, 'Location', 'northwest');
-set(gca, 'XTickLabel', cycleNames);
+swarmchart(groupLabels, allSpeeds, 10, 'filled', 'MarkerFaceAlpha', 0.6);
+
+% Overlay lines for average speed
+hold on;
+for i = 1:length(cycleNames)
+    % Draw a horizontal line at the average speed for each cycle
+    line([i - 0.4, i + 0.4], [averageSpeeds(i), averageSpeeds(i)], ...
+         'Color', 'black');
+end
+hold off;
+
+% Customize the plot
+xticks(1:length(cycleNames));
+xticklabels(cycleNames);
+ylabel('Speed (km/h)');
+grid on;
+
+
+
+
+% Violin plot that takes into account different lengths of cycles, power
+
+% Target number of data points for each group
+targetLength = 20000;
+
+% Initialize a cell array to store normalized speed data for each cycle
+normalizedPowerData = cell(1, length(cycleNames));
+
+% Normalize the length of each cycle's speed data
+for i = 1:length(cycleNames)
+    cycleData = eval(cycleNames{i}); % Access the struct dynamically
+    originalData = cycleData.power;  % Extract original speed data
+    nPoints = length(originalData);
+
+    if nPoints >= targetLength
+        % Trim to the first 20,000 points if longer
+        normalizedPowerData{i} = originalData(1:targetLength);
+    else
+        % Repeat the data to reach 20,000 points if shorter
+        repeatFactor = ceil(targetLength / nPoints);
+        extendedData = repmat(originalData, repeatFactor, 1); % Repeat the data
+        normalizedPowerData{i} = extendedData(1:targetLength); % Trim to 20,000 points
+    end
+end
+
+% Prepare data for plotting
+allPowers = cell2mat(normalizedPowerData'); % Combine normalized speed data
+groupLabels = repelem(1:length(cycleNames), targetLength); % Group labels for each cycle
+
+% Calculate average speed for each cycle
+averagePowers = cellfun(@nanmean, normalizedPowerData);
+
+% Create the swarm plot
+figure;
+swarmchart(groupLabels, allPowers, 10, 'filled', 'MarkerFaceAlpha', 0.6);
+
+% Overlay lines for average speed
+hold on;
+for i = 1:length(cycleNames)
+    % Draw a horizontal line at the average speed for each cycle
+    line([i - 0.4, i + 0.4], [averagePowers(i), averagePowers(i)], ...
+         'Color', 'black');
+end
+hold off;
+
+% Customize the plot
+xticks(1:length(cycleNames));
+xticklabels(cycleNames);
 ylabel('Power (kW)');
-ylim([0 55]);
+grid on;
+
+
+
+
+% Violin plot that takes into account different lengths of cycles, PTO power
+
+% Target number of data points for each group
+targetLength = 20000;
+
+% Initialize a cell array to store normalized PTO power data for each cycle
+normalizedPTOPowerData = cell(1, length(cycleNames));
+
+% Normalize the length of each cycle's PTO power data
+for i = 1:length(cycleNames)
+    cycleData = eval(cycleNames{i}); % Access the struct dynamically
+    originalData = cycleData.PTO_power;  % Extract original PTO power data
+    nPoints = length(originalData);
+
+    if nPoints >= targetLength
+        % Trim to the first 20,000 points if longer
+        normalizedPTOPowerData{i} = originalData(1:targetLength);
+    else
+        % Repeat the data to reach 20,000 points if shorter
+        repeatFactor = ceil(targetLength / nPoints);
+        extendedData = repmat(originalData, repeatFactor, 1); % Repeat the data
+        normalizedPTOPowerData{i} = extendedData(1:targetLength); % Trim to 20,000 points
+    end
+end
+
+% Prepare data for plotting
+allPTOPowers = cell2mat(normalizedPTOPowerData'); % Combine normalized PTO power data
+groupLabels = repelem(1:length(cycleNames), targetLength); % Group labels for each cycle
+
+% Calculate average PTO power for each cycle
+averagePTOPowers = cellfun(@nanmean, normalizedPTOPowerData);
+
+% Create the swarm plot
+figure;
+swarmchart(groupLabels, allPTOPowers, 10, 'filled', 'MarkerFaceAlpha', 0.6);
+
+% Overlay lines for average PTO power
+hold on;
+for i = 1:length(cycleNames)
+    % Draw a horizontal line at the average PTO power for each cycle
+    line([i - 0.4, i + 0.4], [averagePTOPowers(i), averagePTOPowers(i)], ...
+         'Color', 'black');
+end
+hold off;
+
+% Customize the plot
+xticks(1:length(cycleNames));
+xticklabels(cycleNames);
+ylabel('PTO Power (kW)');
 grid on;
 
 
@@ -62,9 +221,9 @@ grid on;
 
 
 % Define the working segments and their indices
-segments = {'Power Harrow', 'Transport', 'Fertilizing', 'Sowing', 'Mowing'};
-segmentIndices = [1, 800, 1733, 2933, 4000, 5000]; 
-%Samples 1 to 800: PowerHarrow
+segments = {'Disc Harrow', 'Transport', 'Fertilizing', 'Seeding', 'Mowing'};
+segmentIndices = [1, 801, 1734, 2934, 4001, 5000]; 
+%Samples 1 to 800: Disc Harrow
 %Samples 801 to 1733: Transport
 %Samples 1734 to 2933: Fertilizing
 %Samples 2934 to 4000: Seeding
@@ -94,7 +253,7 @@ for i = 1:length(segments)
     end
     
     % Plot the segment
-    plot(time(startIdx:endIdx), speed(startIdx:endIdx), 'LineWidth', 1.5, ...
+    plot(time(startIdx:endIdx), speed(startIdx:endIdx), ...
          'Color', colors(i, :), 'DisplayName', segments{i});
 end
 
@@ -108,14 +267,6 @@ hold off;
 
 
 
-% Define the working segments and their indices
-segments = {'Power Harrow', 'Transport', 'Fertilizing', 'Sowing', 'Mowing'};
-segmentIndices = [1, 801, 1734, 2935, 4001, 5000]; 
-% Samples 1 to 800: PowerHarrow
-% Samples 801 to 1733: Transport
-% Samples 1734 to 2933: Fertilizing
-% Samples 2934 to 4000: Seeding
-% Samples 4001 to 5000: Mowing
 
 % Data from the Reference Cycle
 time = 1:length(ReferenceCycle.speed);
@@ -166,21 +317,13 @@ for v = 1:length(variables)
 end
 
 %% Divided in PTO and Traction power
-% Define the working segments and their indices
-segments = {'Power Harrow', 'Transport', 'Fertilizing', 'Sowing', 'Mowing'};
-segmentIndices = [1, 801, 1734, 2935, 4001, 5000]; 
-% Samples 1 to 800: PowerHarrow
-% Samples 801 to 1733: Transport
-% Samples 1734 to 2933: Fertilizing
-% Samples 2934 to 4000: Seeding
-% Samples 4001 to 5000: Mowing
 
 % Data from the Reference Cycle
 time = 1:length(ReferenceCycle.speed);
 
 % Variables for PTO and non-PTO
 nonPTO_variables = {'speed', 'power', 'traction_power', 'force'};
-nonPTO_titles = {'Speed (km/h)', 'Power (kW)', 'Traction Power (kW)', 'Force (N)'};
+nonPTO_titles = {'Speed (km/h)', 'Power (kW)', 'Traction Power (kW)', 'Force (kN)'}; 
 
 PTO_variables = {'PTO_speed', 'PTO_power', 'PTO_torque'};
 PTO_titles = {'PTO Speed (rpm)', 'PTO Power (kW)', 'PTO Torque (Nm)'};
@@ -199,6 +342,11 @@ for v = 1:length(nonPTO_variables)
     % Get the variable data dynamically
     data = ReferenceCycle.(nonPTO_variables{v});
     
+    % Convert force from N to kN if the variable is 'force'
+    if strcmp(nonPTO_variables{v}, 'force')
+        data = data / 1000; % Convert N to kN
+    end
+    
     % Plot each segment with different colors
     for i = 1:length(segments)
         % Define segment range
@@ -210,9 +358,10 @@ for v = 1:length(nonPTO_variables)
         end
         
         % Plot the segment
-        plot(time(startIdx:endIdx), data(startIdx:endIdx), 'LineWidth', 1.5, ...
+        plot(time(startIdx:endIdx), data(startIdx:endIdx), ...
              'Color', colors(i, :), 'DisplayName', segments{i});
         xlim([0 5000]);
+        ylim([0 max(data)]);
     end
     
     % Add labels and titles
@@ -222,6 +371,10 @@ for v = 1:length(nonPTO_variables)
     end
     if v == length(nonPTO_variables)
         xlabel('Time (s)');
+    end
+        % Set y-axis limit for speed to 40 km/h
+    if strcmp(nonPTO_variables{v}, 'speed')
+        ylim([0 40]); % Limit speed to 40 km/h
     end
     grid on;
     hold off;
@@ -249,7 +402,7 @@ for v = 1:length(PTO_variables)
         end
         
         % Plot the segment
-        plot(time(startIdx:endIdx), data(startIdx:endIdx), 'LineWidth', 1.5, ...
+        plot(time(startIdx:endIdx), data(startIdx:endIdx), ...
              'Color', colors(i, :), 'DisplayName', segments{i});
         xlim([0 5000]);
     end
@@ -262,31 +415,41 @@ for v = 1:length(PTO_variables)
     if v == length(PTO_variables)
         xlabel('Time (s)');
     end
+    
     grid on;
     hold off;
 end
 
 %% Speed and force of the different operations in the reference cycle
 speed = ReferenceCycle.speed;
-force = ReferenceCycle.force/1000;
+force = ReferenceCycle.force/1000; % in kN
 
 % Sample indices for each operation
 operations = {
-    'Power Harrow', 1, 800, 'o';     % Circle for Power Harrow
-    'Transport', 801, 1733, 's';     % Square for Transport
-    'Fertilizing', 1734, 2933, 'd';  % Diamond for Fertilizing
+    'Disc Harrow', 1, 800, 'o';     % Circle for Disc Harrow
+    'Transport', 801, 1734, 's';     % Square for Transport
+    'Fertilizing', 1735, 2933, 'd';  % Diamond for Fertilizing
     'Seeding', 2934, 4000, '^';      % Triangle for Seeding
-    'Mowing', 4001, 5000, 's';       % Cross for Mowing
+    'Mowing', 4001, 5000, '+';       % Cross for Mowing
 };
 
+%Samples 1 to 800: Disc Harrow
+%Samples 801 to 1733: Transport
+%Samples 1734 to 2933: Fertilizing
+%Samples 2934 to 4000: Seeding
+%Samples 4001 to 5000: Mowing
+
+
+
 % Colors for each operation
-colors = [
-    [0, 0, 1];    % Blue for Power Harrow
-    [0, 1, 0];    % Green for Transport
-    [1, 0.5, 0];  % Orange for Fertilizing
-    [0.5, 0, 0.5];% Purple for Seeding
-    [1, 0, 0]     % Red for Mowing
-];
+% colors = [
+%     [0, 0, 1];    % Blue for Disc Harrow
+%     [0, 1, 0];    % Green for Transport
+%     [1, 0.5, 0];  % Orange for Fertilizing
+%     [0.5, 0, 0.5];% Purple for Seeding
+%     [1, 0, 0]     % Red for Mowing
+% ];
+colors = lines(5); % Standard colors
 
 % Create scatter plot
 figure;
@@ -300,7 +463,7 @@ for i = 1:size(operations, 1)
         25, colors(i, :), symbol, 'DisplayName', operation_name);
 end
 
-% Define the speed and force ranges
+% Define the speed and force ranges for plot
 speed_range = linspace(0.1, 40, 100); % Speed range in km/h (avoid 0 to prevent division by zero)
 speed_m_s = speed_range / 3.6;        % Convert speed to m/s
 force_max = 35;                      % Maximum force in kN
@@ -314,14 +477,27 @@ hold on;
 for i = 1:length(power_levels)
     P = power_levels(i);
     force_curve = (P * 1000) ./ speed_m_s; % F = P / v (force in N)
-    force_curve(force_curve > force_max * 1000) = NaN; % Cap force at 35 kN (convert to N)
+    force_curve(force_curve > force_max * 1000) = NaN; % Cap force curves at 35 kN (convert to N)
     plot(speed_range, force_curve / 1000, 'k', 'LineStyle', line_styles{i}, ...
         'DisplayName', sprintf('%d kW', P)); % Black lines with specified styles
 end
 hold off;
 
 % Customize plot
-xlabel('Speed (km/h)', 'FontSize', 12);
-ylabel('Force (kN)', 'FontSize', 12);
+xlabel('Speed (km/h)', 'FontSize', 11);
+ylabel('Force (kN)', 'FontSize', 11);
 legend('show', 'Location', 'best');
 grid on;
+
+
+% Calculate the mean PTO power share for Fertilizing
+fertilizing_pto_share = nanmean(Fertilizing.PTO_power ./ Fertilizing.power);
+fprintf('Fertilizing PTO power share: %.4f\n', fertilizing_pto_share);
+
+% Calculate the mean PTO power share for Mower
+mower_pto_share = nanmean(Mower.PTO_power ./ Mower.power);
+fprintf('Mower PTO power share: %.4f\n', mower_pto_share);
+
+% Calculate the mean PTO power share for Seeder
+seeder_pto_share = nanmean(Seeder.PTO_power ./ Seeder.power);
+fprintf('Seeder PTO power share: %.4f\n', seeder_pto_share);

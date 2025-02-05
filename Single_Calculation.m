@@ -2,30 +2,32 @@
 % the end, the data can be plotted. The rest is similar to the function
 % Run_simulation.m
 
-addpath(genpath(pwd)) %add Subfolders to Matlab path
+addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
 %% CYCLE
 % close all;
 % Load Cycle
 % Possible cycles: Plow, Cultivator, Transport, Mower, PowerHarrow, Seeder
 % operation = 'Transport';
-% operation = ['Seeder'];
+% operation = ['Transport'];
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
 % directly load the other cycles, example: load("ReferenceCycle.mat") 
-load("ReferenceCycle_Mowing.mat") 
+load("ReferenceCycle.mat") 
 
 
 %% Simulation parameter
 
 %% !!!
 % Definition of the desired drivetrain configuration
-topo = 1; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
-mot_type = "PSM";   % PSM, IM
+timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s for Ettl data)
+topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
+mot_type = "PSM"; % PSM, IM
 mot_pwr_r = 100; % Rear motor power in kW
-mot_pwr_f = 80; % Front motor power in kW
-mot_pwr_central = 150; % Central motor power in kW
+mot_pwr_f = 85; % Front motor power in kW
+mot_pwr_central = 110; % Central motor power in kW
 n_i = 1; % Number of gears
-phi = 2.75; % Gear step
+phi = 2.1; % Gear step
+
 
 % Select shift mode
 shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
@@ -89,7 +91,7 @@ if topo == 1 % Central motor configuration
     [FD, TM, shift_map, eff_map] = Drivetrain_Design(motor_central, inverter_central, n_r_max, n_i, topo, phi, 'central', shift_mode);
     
     % Calculate drivetrain efficiency with central motor
-    [motor_load, eff_DT, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD.i, TM, topo, shift_map);
+    [motor_load, eff_DT, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD.i, TM, topo, shift_map, timestep);
     eff_DT_max = max(max(max(TM.eff_DT))); % Max efficiency for central motor
 
 else % Axle-near motor or wheel-near motor configuration
@@ -104,7 +106,7 @@ else % Axle-near motor or wheel-near motor configuration
 [FD_r, TM_r, shift_map_r, eff_map_r] = Drivetrain_Design(motor_r, inverter_r, n_r_max, n_i, topo, phi, 'rear', shift_mode);
 
 %Call drivetrain function with gear shift algorithm
-[motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r, eff_DT_weighted_r] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r);
+[motor_load_r, eff_DT_r, gear_select_r, stop_r, num_shifts_r, eff_DT_weighted_r] = Drivetrain_with_shift(T_r_load, n_r_load, FD_r.i, TM_r, topo, shift_map_r, timestep);
 
 % Calculate front motor if 4WD architecture
 if mot_pwr_f > 0  % for 4WD
@@ -117,7 +119,7 @@ if mot_pwr_f > 0  % for 4WD
         % Wheel individual architecture can have multiple gears
         [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, n_i, topo, phi, 'front', shift_mode);
     end
-    [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f);
+    [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f, timestep);
     % Calculate maximum drivetrain efficiency (weighted efficiency for front and rear)
     eff_DT_max = (1-split_r_f) * max(max(max(TM_f.eff_DT))) + split_r_f * max(max(max(TM_r.eff_DT)));
     % Calculate drivetrain efficiency weighted with delivered Power (weighted efficiency for front and rear, 4WD)

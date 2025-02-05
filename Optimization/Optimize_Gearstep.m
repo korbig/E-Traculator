@@ -6,8 +6,8 @@
 energy_fn = @(gearstep) calculate_Energy_based_on_gearstep(gearstep);
 
 % Define the range of gear steps (e.g., from 1 to 3)
-gearstep_min = 1;
-gearstep_max = 3;
+gearstep_min = 1.1;
+gearstep_max = 2.9;
 
 % Set the optimization options with custom output function
 options = optimset('OutputFcn', @output_function, 'Display', 'iter');

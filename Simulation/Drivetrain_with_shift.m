@@ -1,4 +1,4 @@
- function [mot_load, eff_DT_cycle, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_load, n_load, ratio_FD, TM, topo, shift_map)
+ function [mot_load, eff_DT_cycle, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_load, n_load, ratio_FD, TM, topo, shift_map, timestep)
 
 % This function simulates the drivetrain in the "driving process". The
 % drivetrain already needs to be designed. Every time stamp of the load
@@ -86,7 +86,12 @@ for j=1:a  % for lenght of cycle
         break
     end
     %Calculate motor load
-    mot_load.T(j) = T_load(j) / (TM.i(gear_select(j)) * ratio_FD * eff) * 4/topo;
+    if topo == 2 || topo == 4
+        mot_load.T(j) = T_load(j) / (TM.i(gear_select(j)) * ratio_FD * eff) * 4/topo;
+    end
+    if topo == 1
+        mot_load.T(j) = T_load(j) / (TM.i(gear_select(j)) * ratio_FD * eff) * 2/topo;
+    end
     mot_load.n(j) = n_load(j) * TM.i(gear_select(j)) * ratio_FD;
     eff_DT_cycle(j) = eff;
 end  
@@ -122,12 +127,37 @@ end
 %% Calculate motor power & energy at every time step
 mot_load.P = mot_load.T.* mot_load.n*2*pi/(60*1000); % This is actually the power taken out of the Battery
 
-mot_load.E = sum(mot_load.P .* topo/2)/3600; % This is actually the energy taken out of the Battery
-
+if topo == 2 || topo == 4
+    mot_load.E = sum(mot_load.P .* topo/2)*timestep/3600; % This is actually the energy taken out of the Battery
+end
+if topo == 1
+    mot_load.E = sum(mot_load.P)*timestep/3600; % This is actually the energy taken out of the Battery
+end
 %% Calculate weighted efficiency (efficiency weighted with used Power)
     motor_power = mot_load.P(:);
     eff_DT_weighted = sum(eff_DT_cycle.* motor_power) / sum(motor_power);
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 % %%BACKUP, without central motor

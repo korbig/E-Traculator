@@ -90,16 +90,22 @@ Tire_f.CI=CI; % Soil
 Tire_f.delta=(Tire_f.d/2-0.573); 
 Tire_f.section_height=0.65*Tire_f.b; 
 
-Bn_r = Tire_r.b*Tire_r.d*(Tire_r.CI*1000)/(F_weight_r_N/2)*(1+5*Tire_r.delta/Tire_r.section_height)/(1+3*Tire_r.b/Tire_r.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
-Bn_f = Tire_f.b*Tire_f.d*(Tire_f.CI*1000)/(F_weight_f_N/2)*(1+5*Tire_f.delta/Tire_f.section_height)/(1+3*Tire_f.b/Tire_f.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
 
-kappa_r = 0.88.*(1-exp(-0.08.*Bn_r)).*(1-exp(-7.*wheel_slip_r))-(1/Bn_r+0.5.*wheel_slip_r./sqrt(Bn_r));
-kappa_r(kappa_r<0) = 0; % negative values for kappa are not expected
+Bn_f = Tire_f.b*Tire_f.d*(Tire_f.CI*1000)/(F_weight_f_N/2)*(1+5*Tire_f.delta/Tire_f.section_height)/(1+3*Tire_f.b/Tire_f.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+% Tire_r.CI=Tire_f.CI*(1+1.8*exp(-0.11*Bn_f)); % Suggestion from Markus
+% for including Multi pass effect
+Bn_r = Tire_r.b*Tire_r.d*(Tire_r.CI*1000)/(F_weight_r_N/2)*(1+5*Tire_r.delta/Tire_r.section_height)/(1+3*Tire_r.b/Tire_r.d); % Typical values of Bn (soft–firm) are about 15–40, see Renius p. 31
+
+
+
 kappa_f = 0.88.*(1-exp(-0.08.*Bn_f)).*(1-exp(-7.*wheel_slip_f))-(1/Bn_f+0.5.*wheel_slip_f./sqrt(Bn_f));
 kappa_f(kappa_f<0) = 0; % negative values for kappa are not expected
+kappa_r = 0.88.*(1-exp(-0.08.*Bn_r)).*(1-exp(-7.*wheel_slip_r))-(1/Bn_r+0.5.*wheel_slip_r./sqrt(Bn_r));
+kappa_r(kappa_r<0) = 0; % negative values for kappa are not expected
 
 F_net_traction_r_N = kappa_r .* F_weight_r_N; % Tractive force at rear axle (N)
 F_net_traction_f_N = kappa_f .* F_weight_f_N; % Tractive force at front axle (N)
+F_net_traction_N = F_net_traction_r_N + F_net_traction_f_N; % Total net traction (N)
 
 % Calculate rolling resistance
 rho_r = (1.2/Bn_r)+(0.5.*wheel_slip_r)./(sqrt(Bn_r)) + 0.03; % Rolling resistance coefficient at rear axle, from Renius p. 31
@@ -129,24 +135,24 @@ P_PTO_kW(P_PTO_kW < 0) = 0; % Remove negative PTO power values
 %P_PTO(RearDraft > 0) = 0; % No PTO power when no pulling power
 
 % Plot kappa and rho
-% rho_plot = (1.2 / Bn_r) + (0.5 .* linspace(0, 1, 1000)) ./ sqrt(Bn_r) + 0.03;
-% kappa_plot_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
-%           (1 / Bn_r + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_r));
-% kappa_plot_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
-%           (1 / Bn_f + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_f));
-% tractive_efficiency = kappa_plot_r./(kappa_plot_r+rho_plot).*(1-linspace(0, 1, 1000));
-% figure; 
-% plot(linspace(0, 1, 1000), kappa_plot_r); % Plot slip vs. kappa
-% hold on
-% plot(linspace(0, 1, 1000), rho_plot);
-% plot(linspace(0, 1, 1000), tractive_efficiency)
-% xlim([0 1])
-% ylim([0 1])
-% grid on; % Add grid to the plot
-% xlabel('Slip'); % Label for the x-axis
-% ylabel('\kappa, \rho'); % Label for the y-axis
-% title('CI: ', CI); % Title of the plot
-% legend({'\kappa', '\rho', 'Tractive efficiency'})
+rho_plot = (1.2 / Bn_r) + (0.5 .* linspace(0, 1, 1000)) ./ sqrt(Bn_r) + 0.03;
+kappa_plot_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
+          (1 / Bn_r + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_r));
+kappa_plot_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* linspace(0, 1, 1000))) - ...
+          (1 / Bn_f + 0.5 .* linspace(0, 1, 1000) ./ sqrt(Bn_f));
+tractive_efficiency = kappa_plot_r./(kappa_plot_r+rho_plot).*(1-linspace(0, 1, 1000));
+figure; 
+plot(linspace(0, 1, 1000), kappa_plot_r); % Plot slip vs. kappa
+hold on
+plot(linspace(0, 1, 1000), rho_plot);
+plot(linspace(0, 1, 1000), tractive_efficiency)
+xlim([0 1])
+ylim([0 1])
+grid on; % Add grid to the plot
+xlabel('Wheel slip'); % Label for the x-axis
+ylabel('\kappa, \rho, \eta_T'); % Label for the y-axis
+title('CI: ', CI); % Title of the plot
+legend({'Net traction coefficient \kappa', 'Rolling resistance coefficient \rho', 'Tractive efficiency \eta_T'})
 
 
 % %plot Powers
@@ -180,7 +186,8 @@ for i = 2:length(PTO_speed_rpm)
 end
 
 if strcmp(data.WorkType____{1,1}, 'Düngung')
-    PTO_speed_rpm = 1000 * ones(height(data), 1); % PTO speed manually, if no data available
+    %PTO_speed_rpm = 1000 * ones(height(data), 1); % PTO speed manually, if no data available
+    PTO_speed_rpm = n_rpm / 1.884; % calculate PTO speed from engine to PTO-speed ratio
 end
 
 % Calculate PTO torque
@@ -243,7 +250,21 @@ end
 
 
 if strcmp(data.WorkType____{1,1}, 'Transport') % For transport cycle, there is no tire soil interaction -> calculation based on power
-    cycle.force = P_kW .* eff_transmission.* 3.6 .* 1000 ./ cycle.speed .* (P_target/P_max);
+    cycle.force = P_kW .* eff_transmission.* 3.6 .* 1000 ./ cycle.speed;
+    % Cleaning of force values
+    max_force = (1.00+0.02)*F_weight_r_N;  % Maximum transmittable tire force in transport cycle
+    % Cut off values that are higher as maximum traction force of tractor
+    for j =1 : length(cycle.force)
+        if cycle.force(j) > max_force
+            cycle.force(j) = max_force;
+        end
+    end
+    for i = 1:length(cycle.speed)
+        if cycle.speed(i) <= 0.6
+            cycle.force(i) = 0;
+        end
+    end
+    cycle.force = cycle.force.* (P_target/P_max);
     cycle.traction_power = P_kW .* eff_transmission .* (P_target/P_max);
 end
 
@@ -257,21 +278,7 @@ for i = 1:numel(fields)
 end
 
 
-% Cleaning of force values
-max_force = (1.00+0.02)*F_weight_r_N;  % Maximum transmittable tire force in transport cycle
 
-% Cut off values that are higher as maximum traction force of tractor
-for j =1 : length(cycle.force)
-    if cycle.force(j) > max_force
-        cycle.force(j) = max_force;
-    end
-end
-
-for i = 1:length(cycle.speed)
-    if cycle.speed(i) <= 0.6
-        cycle.force(i) = 0;
-    end
-end
 
 % Store cycle
 if strcmp(data.WorkType____{1,1}, 'Säkombination')
@@ -288,110 +295,220 @@ end
 
 
 
-% %% Analyze effects of front wheel lead
+%% Analyze effects of front wheel lead
+
+% Initialize variables for the range of lead_front_wheels
+lead_front_wheels_range = 1.00:0.01:1.05;
+%lead_front_wheels_range = 1.0369;
+% Preallocate arrays to store average traction forces and wheel slip
+avg_F_net_traction_r = zeros(size(lead_front_wheels_range));
+avg_F_net_traction_f = zeros(size(lead_front_wheels_range));
+avg_wheel_slip_r = zeros(size(lead_front_wheels_range));
+avg_wheel_slip_f = zeros(size(lead_front_wheels_range));
+
+% Loop through each value of lead_front_wheels
+for i = 1:length(lead_front_wheels_range)
+    lead_front_wheels = lead_front_wheels_range(i);
+    
+    % Recalculate rear wheel speed
+    wheel_based_speed_r_kmh = wheel_based_speed_f_kmh / lead_front_wheels;
+    
+    % Recalculate wheel slip
+    wheel_slip_r = ((wheel_based_speed_r_kmh - speed_over_ground_kmh) ./ wheel_based_speed_r_kmh);
+    wheel_slip_r(wheel_slip_r < -1) = -1;
+    wheel_slip_r(wheel_slip_r > 1) = 1;
+    
+    wheel_slip_f = ((wheel_based_speed_f_kmh - speed_over_ground_kmh) ./ wheel_based_speed_f_kmh);
+    wheel_slip_f(wheel_slip_f < -1) = -1;
+    wheel_slip_f(wheel_slip_f > 1) = 1;
+    
+    % Recalculate tractive forces
+    kappa_r = 1.3*0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* wheel_slip_r)) ...
+              - (1 ./ Bn_r + 0.5 .* wheel_slip_r ./ sqrt(Bn_r));
+    kappa_r(kappa_r < 0) = 0;
+    kappa_r(isnan(kappa_r)) = 0; % Replace NaN with 0 (invalid cases)
+    
+    kappa_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* wheel_slip_f)) ...
+              - (1 ./ Bn_f + 0.5 .* wheel_slip_f ./ sqrt(Bn_f));
+    kappa_f(kappa_f < 0) = 0;
+    kappa_f(isnan(kappa_f)) = 0; % Replace NaN with 0 (invalid cases)
+   
+    F_net_traction_r = kappa_r .* F_weight_r_N;
+    F_net_traction_f = kappa_f .* F_weight_f_N;
+    
+    % Store average values, ignoring NaN values
+    avg_F_net_traction_r(i) = nanmean(F_net_traction_r);
+    avg_F_net_traction_f(i) = nanmean(F_net_traction_f);
+    avg_wheel_slip_r(i) = nanmean(wheel_slip_r);
+    avg_wheel_slip_f(i) = nanmean(wheel_slip_f);
+end
+
+% Convert lead range to percentage
+lead_front_wheels_percentage = (lead_front_wheels_range - 1) * 100;
+
+% Generate kappa curve
+wheel_slip_range = linspace(0, 1, 1000);
+kappa_plot = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* wheel_slip_range)) ...
+             - (1 / Bn_r + 0.5 .* wheel_slip_range ./ sqrt(Bn_r));
+kappa_plot(kappa_plot < 0) = 0;
+
+% Compute corresponding kappa values for wheel slips
+kappa_values_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* avg_wheel_slip_r)) ...
+                 - (1 / Bn_r + 0.5 .* avg_wheel_slip_r ./ sqrt(Bn_r));
+kappa_values_r(kappa_values_r < 0) = 0;
+
+kappa_values_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* avg_wheel_slip_f)) ...
+                 - (1 / Bn_f + 0.5 .* avg_wheel_slip_f ./ sqrt(Bn_f));
+kappa_values_f(kappa_values_f < 0) = 0;
+
+% Plot the results
+figure;
+
+% First tile: Wheel slip
+subplot(3, 1, 1);
+plot(lead_front_wheels_percentage, avg_wheel_slip_r, '-o', 'DisplayName', 'Rear Axle');
+hold on;
+plot(lead_front_wheels_percentage, avg_wheel_slip_f, '-x', 'DisplayName', 'Front Axle');
+xlabel('Lead of Front Wheels (%)');
+ylabel('Average Wheel Slip');
+legend('Location', 'Best');
+grid on;
+xlim([-0.7 5.7]);
+ylim([0 0.07]);
+
+% Second tile: Kappa curve 
+subplot(3, 1, 2);
+scatter(avg_wheel_slip_r, kappa_values_r, 'o', 'DisplayName', 'Rear Axle Slip');
+hold on;
+scatter(avg_wheel_slip_f, kappa_values_f, 'x', 'DisplayName', 'Front Axle Slip');
+plot(wheel_slip_range, kappa_plot,'Color', 'k', 'DisplayName', 'Net Traction Coefficient \kappa');
+
+xlabel('Average Wheel Slip');
+ylabel('Average Net Traction Coefficient \kappa');
+legend('Location', 'Best');
+grid on;
+xlim([0 0.3])
+ylim([0 max(kappa_plot) * 1.1]);
+
+% Third tile: Tractive forces
+subplot(3, 1, 3);
+bar(lead_front_wheels_percentage, [avg_F_net_traction_r', avg_F_net_traction_f'], 'stacked');
+xlabel('Lead of Front Wheels (%)');
+ylabel('Average Net Tractive Force (N)');
+legend('Rear Axle', 'Front Axle', 'Location', 'Best');
+grid on;
+xlim([-0.7 5.7]);
+%ylim([0 (max(avg_F_net_traction_r+avg_F_net_traction_f')+500)])
+
+
+% % %% Compare F_net_traction and Resistance Forces (excluding rolling
+% % resistance)
+% % Rear Draft (N)
+% RearDraft_N_plot = RearDraft_N * -1;
+% RearDraft_N_plot (RearDraft_N_plot<0) = 0; % no negative force from implement allowed
 % 
-% % Initialize variables for the range of lead_front_wheels
-% %lead_front_wheels_range = 1.00:0.01:1.05;
-% lead_front_wheels_range = 1.0369;
-% % Preallocate arrays to store average traction forces and wheel slip
-% avg_F_net_traction_r = zeros(size(lead_front_wheels_range));
-% avg_F_net_traction_f = zeros(size(lead_front_wheels_range));
-% avg_wheel_slip_r = zeros(size(lead_front_wheels_range));
-% avg_wheel_slip_f = zeros(size(lead_front_wheels_range));
+% % Gravitational Force (N)
+% % Calculate Gradient/Slope of terrain
+% deltaY = diff(cycle.altitude_m); % Change in altitude
+% deltaX = diff(cycle.distance_m); % Change in distance
+% gradientPercent = (deltaY ./ deltaX) * 100; % Gradient in percentage
+% gradientPercent(gradientPercent > 30) = NaN; % Remove unrealistic gradients
+% gradientPercent(gradientPercent < -30) = NaN;
+% gradientPercent = [gradientPercent; NaN]; % Match data length with input
+% % Calculate the angle of the slope (theta) in radians
+% theta = atan(gradientPercent / 100);
+% F_gravity_N = m * g .* sin(theta); 
 % 
-% % Loop through each value of lead_front_wheels
-% for i = 1:length(lead_front_wheels_range)
-%     lead_front_wheels = lead_front_wheels_range(i);
-%     
-%     % Recalculate rear wheel speed
-%     wheel_based_speed_r = wheel_based_speed_f / lead_front_wheels;
-%     
-%     % Recalculate wheel slip
-%     wheel_slip_r = ((wheel_based_speed_r - speed_over_ground) ./ wheel_based_speed_r);
-%     wheel_slip_r(wheel_slip_r < -1) = -1;
-%     wheel_slip_r(wheel_slip_r > 1) = 1;
-%     
-%     wheel_slip = ((wheel_based_speed_f - speed_over_ground) ./ wheel_based_speed_f);
-%     wheel_slip(wheel_slip < -1) = -1;
-%     wheel_slip(wheel_slip > 1) = 1;
-%     
-%     % Recalculate tractive forces
-%     kappa_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* wheel_slip_r)) ...
-%               - (1 ./ Bn_r + 0.5 .* wheel_slip_r ./ sqrt(Bn_r));
-%     kappa_r(kappa_r < 0) = 0;
-%     kappa_r(isnan(kappa_r)) = 0; % Replace NaN with 0 (invalid cases)
-%     
-%     kappa_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* wheel_slip)) ...
-%               - (1 ./ Bn_f + 0.5 .* wheel_slip ./ sqrt(Bn_f));
-%     kappa_f(kappa_f < 0) = 0;
-%     kappa_f(isnan(kappa_f)) = 0; % Replace NaN with 0 (invalid cases)
-%     
-%     F_net_traction_r = kappa_r .* F_weight_r;
-%     F_net_traction_f = kappa_f .* F_weight_f;
-%     
-%     % Store average values, ignoring NaN values
-%     avg_F_net_traction_r(i) = nanmean(F_net_traction_r);
-%     avg_F_net_traction_f(i) = nanmean(F_net_traction_f);
-%     avg_wheel_slip_r(i) = nanmean(wheel_slip_r);
-%     avg_wheel_slip_f(i) = nanmean(wheel_slip);
-% end
+% % Acceleration Force (N)
+% % Convert speed from km/h to m/s
+% speed_mps = cycle.speed_over_ground_kmh * (1000 / 3600); % km/h to m/s
+% % Calculate acceleration (a = dv/dt)
+% dt = 0.1; % Time step (1/10 s)
+% acceleration = diff(speed_mps) / dt; % Acceleration in m/s²
+% acceleration = [acceleration; NaN]; % Match data length with input
+% % Calculate acceleration force
+% F_acceleration_N = m * acceleration;
 % 
-% % Convert lead range to percentage
-% lead_front_wheels_percentage = (lead_front_wheels_range - 1) * 100;
+% % Air resistance Force (N)
+% % Define constants for air resistance, source: doi:10.15150/LT.2021.3271
+% cW = 1; % Air resistance coefficient
+% rho_air = 1.2; % Air density at sea level (kg/m³)
+% A = 5.6; % Frontal area of the vehicle (m²) 
+% % Air Resistance Force  Calculation
+% F_air_resistance_N = 0.5 * cW * rho_air * A * (speed_mps .^ 2);
 % 
-% % Generate kappa curve
-% wheel_slip_range = linspace(0, 1, 1000);
-% kappa_plot = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* wheel_slip_range)) ...
-%              - (1 / Bn_r + 0.5 .* wheel_slip_range ./ sqrt(Bn_r));
-% kappa_plot(kappa_plot < 0) = 0;
+% % Define original x-axis 
+% x = 1:length(F_net_traction_N); % Original indices
 % 
-% % Compute corresponding kappa values for wheel slips
-% kappa_values_r = 0.88 .* (1 - exp(-0.08 .* Bn_r)) .* (1 - exp(-7 .* avg_wheel_slip_r)) ...
-%                  - (1 / Bn_r + 0.5 .* avg_wheel_slip_r ./ sqrt(Bn_r));
-% kappa_values_r(kappa_values_r < 0) = 0;
+% % Define finer x-axis for interpolation
+% x_fine = linspace(1, length(F_net_traction_N), 1500); % More points for smoothness
 % 
-% kappa_values_f = 0.88 .* (1 - exp(-0.08 .* Bn_f)) .* (1 - exp(-7 .* avg_wheel_slip_f)) ...
-%                  - (1 / Bn_f + 0.5 .* avg_wheel_slip_f ./ sqrt(Bn_f));
-% kappa_values_f(kappa_values_f < 0) = 0;
+% % Perform cubic spline interpolation
+% F_net_traction_smooth = spline(x, F_net_traction_N, x_fine);
+% RearDraft_smooth = spline(x, RearDraft_N_plot, x_fine);
+% F_gravity_smooth = spline(x, F_gravity_N, x_fine);
+% F_acceleration_smooth = spline(x, F_acceleration_N, x_fine);
+% F_air_resistance_smooth = spline(x, F_air_resistance_N, x_fine);
 % 
-% % Plot the results
-% figure;
+% % Re-sample to match the original length
+% F_net_traction_smooth = spline(x_fine, F_net_traction_smooth, x);
+% RearDraft_smooth = spline(x_fine, RearDraft_smooth, x);
+% F_gravity_smooth = spline(x_fine, F_gravity_smooth, x);
+% F_acceleration_smooth = spline(x_fine, F_acceleration_smooth, x);
+% F_air_resistance_smooth = spline(x_fine, F_air_resistance_smooth, x);
 % 
-% % First tile: Wheel slip
-% subplot(3, 1, 1);
-% plot(lead_front_wheels_percentage, avg_wheel_slip_r, '-o', 'DisplayName', 'Rear Axle');
-% hold on;
-% plot(lead_front_wheels_percentage, avg_wheel_slip_f, '-x', 'DisplayName', 'Front Axle');
-% xlabel('Lead of Front Wheels (%)');
-% ylabel('Average Wheel Slip');
-% legend('Location', 'Best');
-% grid on;
-% xlim([-0.7 5.7]);
-% ylim([0 0.07]);
+% % Ensure column vectors
+% F_net_traction_smooth = F_net_traction_smooth(:);
+% RearDraft_smooth = RearDraft_smooth(:);
+% F_gravity_smooth = F_gravity_smooth(:);
+% F_acceleration_smooth = F_acceleration_smooth(:);
+% F_air_resistance_smooth = F_air_resistance_smooth(:);
 % 
-% % Second tile: Kappa curve 
-% subplot(3, 1, 2);
-% scatter(avg_wheel_slip_r, kappa_values_r, 'o', 'DisplayName', 'Rear Axle Slip');
-% hold on;
-% scatter(avg_wheel_slip_f, kappa_values_f, 'x', 'DisplayName', 'Front Axle Slip');
-% plot(wheel_slip_range, kappa_plot,'Color', 'k', 'DisplayName', 'Net Traction Coefficient \kappa');
+% % Convert forces from N to kN
+% F_net_traction_smooth = F_net_traction_smooth / 1000;
+% RearDraft_smooth = RearDraft_smooth / 1000;
+% F_gravity_smooth = F_gravity_smooth / 1000;
+% F_acceleration_smooth = F_acceleration_smooth / 1000;
+% F_air_resistance_smooth = F_air_resistance_smooth / 1000;
 % 
-% xlabel('Average Wheel Slip');
-% ylabel('Average Net Traction Coefficient \kappa');
-% legend('Location', 'Best');
-% grid on;
-% xlim([0 0.3])
-% ylim([0 max(kappa_plot) * 1.1]);
+% % Define time vector for x-axis (assuming 0.1s time step)
+% time_seconds = (x - 1) * 0.1; % Convert indices to time in seconds
 % 
-% % Third tile: Tractive forces
-% subplot(3, 1, 3);
-% bar(lead_front_wheels_percentage, [avg_F_net_traction_r', avg_F_net_traction_f'], 'stacked');
-% xlabel('Lead of Front Wheels (%)');
-% ylabel('Average Net Tractive Force (N)');
-% legend('Rear Axle', 'Front Axle', 'Location', 'Best');
-% grid on;
-% xlim([-0.7 5.7]);
-% ylim([0 (max(avg_F_net_traction_r+avg_F_net_traction_f')+500)])
+% % Plot forces
+% figure 
+% plot(time_seconds, F_net_traction_smooth, 'linewidth', 1)
+% hold on
+% plot(time_seconds, RearDraft_smooth)
+% plot(time_seconds, F_gravity_smooth)
+% plot(time_seconds, F_acceleration_smooth)
+% plot(time_seconds, F_air_resistance_smooth)
+% plot(time_seconds, RearDraft_smooth + F_gravity_smooth + F_acceleration_smooth + F_air_resistance_smooth, '-.k', 'linewidth', 1)
+% 
+% % Set x-axis limits and labels
+% xlim([10000 * 0.1 - x(1) * 0.1, 15000 * 0.1 - x(1) * 0.1]) % Convert indices to seconds relative to start
+% xticks(linspace(10000 * 0.1 - x(1) * 0.1, 15000 * 0.1 - x(1) * 0.1, 6)) % Set ticks evenly
+% xticklabels(linspace(0, 500, 6)) % Set labels from 0 to 500s
+% 
+% % Labels, title, and legend
+% xlabel('Time (seconds)')
+% ylabel('Force (kN)')
+% title('Comparison of Net Traction and Resistance Forces')
+% legend('F_{T, net}', 'F_{Implement}', 'F_{Gravity}', 'F_{Acc}', 'F_{Air}', 'F_{Resistance}', 'Location', 'best','NumColumns', 2)
+% grid on
+% ylim([-12 42])
+
+
+
+
+% Full plot, without smoothing
+% figure 
+% plot(F_net_traction_N)
+% hold on
+% plot(RearDraft_N_plot)
+% plot(F_gravity_N)
+% plot(F_acceleration_N)
+% plot(F_air_resistance_N)
+
 
 
 %% BACKUP
