@@ -2,7 +2,11 @@
 % the end, the data can be plotted. The rest is similar to the function
 % Run_simulation.m
 
-addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders to Matlab path
+% Get the full path of the current script
+currentScriptPath = fileparts(mfilename('fullpath'));
+% Add the folder and its subfolders to the MATLAB path
+addpath(genpath(currentScriptPath));
+
 %% CYCLE
 % close all;
 % Load Cycle
@@ -12,7 +16,7 @@ addpath(genpath('C:\Users\lukas\MAEtraktoren\05__Matlab_Code\')) %add Subfolders
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
 % directly load the other cycles, example: load("ReferenceCycle.mat") 
-load("ReferenceCycle.mat") 
+load("ReferenceCycle_Transport.mat") 
 
 
 %% Simulation parameter
@@ -20,13 +24,13 @@ load("ReferenceCycle.mat")
 %% !!!
 % Definition of the desired drivetrain configuration
 timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s for Ettl data)
-topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
-mot_type = "PSM"; % PSM, IM
-mot_pwr_r = 100; % Rear motor power in kW
-mot_pwr_f = 85; % Front motor power in kW
+topo = 4; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
+mot_type = "IM"; % PSM, IM
+mot_pwr_r = 70; % Rear motor power in kW
+mot_pwr_f = 45; % Front motor power in kW
 mot_pwr_central = 110; % Central motor power in kW
-n_i = 1; % Number of gears
-phi = 2.1; % Gear step
+n_i = 2; % Number of gears
+phi = 2.7; % Gear step
 
 
 % Select shift mode
@@ -45,7 +49,6 @@ if topo == 1
 else % for axle-individual and wheel-individual motors
     mot_pwr = (mot_pwr_r + mot_pwr_f) * topo/2;
 end
-
 
 % Calculate torque distribution between front and rear 
 rear_axle_load = 0.6;  % Value based on Fendt 718 Vario from Ettl (Axle load derived from DLG Test Fendt 724 Vario)
@@ -112,13 +115,9 @@ else % Axle-near motor or wheel-near motor configuration
 if mot_pwr_f > 0  % for 4WD
     [motor_f] = load_motor(mot_pwr_f, mot_type);
     [inverter_f] = load_inverter(mot_pwr_f, mot_type);
-    if topo == 2
-        % Front axle in axle individual architecture can only have one gear
-        [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, 1, topo, phi, 'front', shift_mode);
-    elseif topo == 4
-        % Wheel individual architecture can have multiple gears
-        [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, n_i, topo, phi, 'front', shift_mode);
-    end
+    % Front axle in axle individual and wheel individual architecture can only have one gear
+    [FD_f, TM_f, shift_map_f, eff_map_f] = Drivetrain_Design(motor_f, inverter_f, n_f_max, 1, topo, phi, 'front', shift_mode);
+    % Calculate load points
     [motor_load_f, eff_DT_f, gear_select_f, stop_f, num_shifts_f, eff_DT_weighted_f] = Drivetrain_with_shift(T_f_load, n_f_load, FD_f.i, TM_f, topo, shift_map_f, timestep);
     % Calculate maximum drivetrain efficiency (weighted efficiency for front and rear)
     eff_DT_max = (1-split_r_f) * max(max(max(TM_f.eff_DT))) + split_r_f * max(max(max(TM_r.eff_DT)));
