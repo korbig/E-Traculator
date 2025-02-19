@@ -92,7 +92,7 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     rpm_to_kmh = (tire_diameter * pi / 60) * 3.6;
 
     % Define efficiency contour plot with adjusted speed and force axes
-    Plot_Label_Vektor_eta = [0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.84, 0.85, 0.87, 0.88, 0.89, 0.9, 0.91, 0.92, 0.93, 0.94, 0.95];
+    Plot_Label_Vektor_eta = [0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.84, 0.85, 0.861, 0.87, 0.88, 0.89, 0.9, 0.91, 0.92, 0.93, 0.94, 0.95];
     
     % Adjust the speed values for wheel speed in km/h
     wheel_speed_kmh = TM.n_WH(:, end) * rpm_to_kmh;
@@ -102,6 +102,7 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
 
     % Plot efficiency contours with force and speed axes
     contourf(wheel_speed_kmh, force_kN, eff_map, Plot_Label_Vektor_eta);
+    colormap(jet);
     colorbar;
     hold on;
     
@@ -111,8 +112,8 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     scatter(load_speed_kmh, load_force_kN, '+'); % Adjust speed and force
     
     % Label the axes with font size 11 pt
-    xlabel('Speed in km/h', 'FontSize', 11);
-    ylabel('Force in kN', 'FontSize', 11);
+    xlabel('Speed (km/h)');
+    ylabel('Force (kN)');
     
     % Get the correct maximum speed and force values for each gear
     max_speed_1st_kmh = max(TM.n_WH(:, 1)) * rpm_to_kmh; % Max wheel speed in 1st gear
@@ -130,7 +131,7 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     xticks(x_ticks);
     
     % Force tick marks at rounded intervals
-    y_ticks = [0, 5, 10, 15, 20, max_force_1st];
+    y_ticks = [0, 3, 6, 9, 12, max_force_1st];
     yticks(y_ticks);
     
     % Display tick labels as integers
@@ -148,7 +149,7 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
 %          'r-', 'LineWidth', 2, 'DisplayName', '2nd Gear');
     
     % Add a legend to differentiate between gear ranges and the load point
-    legend('Efficiency Contours', 'Load Point', '1st Gear', '2nd Gear', 'FontSize', 11);
+    legend('Efficiency Contours', 'Load Point', '1st Gear', '2nd Gear');
     
     % Add gear step and motor type to the title
     title(sprintf('Efficiency & Load at %s Axle (%.1f kW, %d Gears, \\phi = %.2f, Motor Type: %s), %s Cycle', ...

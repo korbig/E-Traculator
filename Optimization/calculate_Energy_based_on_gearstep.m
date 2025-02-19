@@ -7,23 +7,23 @@ close all;
 %operation = "Transport";
 %operation = cyc(i);
 %[cycle] = load_cycle(operation);
-load("ReferenceCycle_Transport.mat")
+load("ReferenceCycle.mat")
 
 %% Simulation parameter
 
 %% !!!
 % Definition of the desired drivetrain configuration
 timestep = 0.1;
-topo = 4; % Drivetrain architecture: 2 motors (axle individual), 4 motors (wheel individual)
-mot_type = 'IM';   % PSM, IM
-mot_pwr_r = 70; % Rear motor power in kW
-mot_pwr_f = 45; % Front motor power in kW
+topo = 2; % Drivetrain architecture: 2 motors (axle individual), 4 motors (wheel individual)
+mot_type = 'PSM';   % PSM, IM
+mot_pwr_r = 35; % Rear motor power in kW
+mot_pwr_f = 25; % Front motor power in kW
 mot_pwr_central = 80;
 n_i = 2; %number of gears
 phi = Gearstep; % gear step
 
 % Select shift mode
-shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
+shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
 %% !!!
 
 %Vehicle parameter
@@ -133,10 +133,10 @@ if stop == 1 ||stop_r == 1 || stop_f == 1
    eff_DT_f(eff_DT_f>0)=0.01;
 end
 
-% Calculate PTO if implement needs PTO
-if length(fieldnames(cycle)) > 4
-    [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type); 
-end
+% % Calculate PTO if implement needs PTO
+% if length(fieldnames(cycle)) > 4
+%     [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type); 
+% end
 
 
 if exist('motor_load', 'var')

@@ -6,7 +6,7 @@
 energy_fn = @(gearstep) calculate_Energy_based_on_gearstep(gearstep);
 
 % Define the range of gear steps (e.g., from 1 to 3)
-gearstep_min = 1.1;
+gearstep_min = 1.4;
 gearstep_max = 2.9;
 
 % Set the optimization options with custom output function
@@ -114,6 +114,36 @@ ylabel(colorbar, 'Iteration Number');
 colormap(cmap);
 
 
+% % Plot influence of EM type on ideal gear step
+% 
+% % Calculate the percentage increase in energy consumption for IM and PSM
+% minimum_value = min(min(feasible_energies_IM, feasible_energies_PSM));
+% percentage_increase_IM = (feasible_energies_IM - minimum_value) / feasible_energies_IM(1) * 100;
+% percentage_increase_PSM = (feasible_energies_PSM - minimum_value) / feasible_energies_PSM(1) * 100;
+% 
+% % Find the ideal gear step for IM and PSM (where energy consumption is minimized)
+% [~, idx_ideal_IM] = min(feasible_energies_IM); % Index of minimum energy for IM
+% [~, idx_ideal_PSM] = min(feasible_energies_PSM); % Index of minimum energy for PSM
+% ideal_gear_step_IM = feasible_gear_steps_IM(idx_ideal_IM); % Ideal gear step for IM
+% ideal_gear_step_PSM = feasible_gear_steps_PSM(idx_ideal_PSM); % Ideal gear step for PSM
+% 
+% % Create the plot
+% figure;
+% hold on;
+% plot(feasible_gear_steps_IM, percentage_increase_IM,  'DisplayName', 'IM');
+% plot(feasible_gear_steps_PSM, percentage_increase_PSM,  'DisplayName', 'PSM');
+% 
+% % Add markers for the ideal gear steps
+% plot(ideal_gear_step_IM, percentage_increase_IM(idx_ideal_IM), 'kx', 'MarkerSize', 5, 'DisplayName', 'Ideal Gear Step (IM)');
+% plot(ideal_gear_step_PSM, percentage_increase_PSM(idx_ideal_PSM), 'ko', 'MarkerSize', 5, 'DisplayName', 'Ideal Gear Step (PSM)');
+% 
+% % Add labels and title
+% xlabel('Gear Step');
+% ylabel('Increased Energy Consumption (%)');
+% legend('show');
+% grid on;
+% hold off;
+
 
 
 % Custom Output Function to track the progress of fminbnd
@@ -140,5 +170,11 @@ function stop = output_function(gearstep, optimValues, state)
     
    
 end
+
+
+
+
+
+
 
 

@@ -21,7 +21,7 @@ gear_select = zeros(a,1);
 stop = 0;
 
 % Run drivetrain with gear selection according to gear shift map
-for j=1:a  % for lenght of cycle
+for j=1:a  % for length of cycle
     % Only load points where the tractor actually is moving are necessary (speed > 0 km/h)
     if n_load(j) == 0
         if j > 1

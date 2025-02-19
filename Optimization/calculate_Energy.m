@@ -22,12 +22,12 @@ topo = Topology; % Drivetrain architecture: 1 motor (central motor), 2 motors (a
 mot_type = Motor_Type;   % PSM, IM
 mot_pwr_r = Motor_Power_Rear; % Rear motor power in kW
 mot_pwr_f = Motor_Power_Front; % Front motor power in kW
-mot_pwr_central = Motor_Power_Rear; % Central motor power in kW
+mot_pwr_central = Motor_Power_Rear; % Central motor power in kW, needs to be assigned as Rear motor power so that the optimization works
 n_i = Number_Gears; %number of gears
 phi = Gearstep; % gear step
 
 % Select shift mode
-shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
+shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
 %% !!!
 
 %Vehicle parameter
@@ -140,7 +140,7 @@ end
 
 % Calculate PTO if implement needs PTO
 if length(fieldnames(cycle)) > 4
-    [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type); 
+    [TM_PTO, motor_PTO, inverter_PTO, motor_load_PTO, eff_DT_PTO, stop_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type, timestep); 
 end
 
 if exist('motor_load', 'var')
@@ -152,7 +152,7 @@ if exist('motor_load_r', 'var')
 end
 
 if stop == 1 || stop_r == 1 || stop_f == 1
-   Energy_Consumed=100000; %Assign Consumed Energy = 100000 if load point cannot be reached in any of the gears, Drivetrain configuration not possible
+   Energy_Consumed=10; %Assign Consumed Energy = 100000 if load point cannot be reached in any of the gears, Drivetrain configuration not possible
 end
 
 

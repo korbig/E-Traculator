@@ -1,11 +1,14 @@
 % This script is used to load the different cycles and create a reference
-% cycle from them, which contains portions of each cycle.
+% cycle from them, which contains portions of each cycle. The reference
+% cycle is automatically stored.
+
 % Load data
 DiscHarrow = load('Load_Points\Disc_Harrow_ftm.mat').cycle;
 Fertilizing = load('Load_Points\Fertilizer_ftm.mat').cycle;
 Seeder = load('Load_Points\Seeder_ftm.mat').cycle;
 Mower = load('Load_Points\Mower_ftm.mat').cycle;
 Transport = load('Load_Points\Transport_ftm.mat').cycle;
+powerLevel = 110; % Assign power level that determines the share of operations
 
 % Select representative phase of each cycle
 fields = fieldnames(Transport); % Get all field names of the struct
@@ -30,9 +33,25 @@ for i = 1:length(fields)
     Fertilizing.(fields{i}) = Fertilizing.(fields{i})(10000:end, :);
 end
 
-% Time shares in percentage
-timeShare = struct('Tillage', 16, 'Fertilizing', 24, 'Seeding', 21.33, ...
-                   'Mowing', 20, 'Transport', 18.67);
+
+switch powerLevel % Timeshares from Renius in percentage
+        case 30
+            timeShare = struct('Tillage', 7, 'Fertilizing', 25, 'Seeding', 26, ...
+                               'Mowing', 23, 'Transport', 19);
+        case 50
+            timeShare = struct('Tillage', 16, 'Fertilizing', 24, 'Seeding', 21.33, ...
+                               'Mowing', 20, 'Transport', 18.67);
+        case 100
+            timeShare = struct('Tillage', 41, 'Fertilizing', 14, 'Seeding', 11, ...
+                               'Mowing', 16, 'Transport', 18);
+        case 110
+            timeShare = struct('Tillage', 45, 'Fertilizing', 12, 'Seeding', 10, ...
+                               'Mowing', 15, 'Transport', 18);
+        otherwise
+            error('Power level not defined. Add values for other power levels as needed.');
+end
+
+disp(timeShare);
 
 % Convert percentages to proportions
 timeProportions = structfun(@(x) x / 100, timeShare, 'UniformOutput', true);
@@ -47,7 +66,7 @@ numSamplesPerOperation.Transport = round(timeProportions(5) * numSamples);
 
 % Initialize reference cycle struct
 cycle = struct('speed', [], 'power', [], 'PTO_speed', [], 'PTO_power', [], 'PTO_torque', [], 'traction_power', [], 'force', [], ...
-               'speed_over_ground_kmh', [], 'altitude_m', [], 'distance_m', [], 'status_numeric', []);
+               'speed_over_ground_kmh', [], 'altitude_m', [], 'distance_m', [], 'status_numeric', [], 'rear_hitch_working_numeric',  [], 'RearDraft_N', []);
 
 % Initialize individual operation structs
 DiscHarrowSegment = cycle;
@@ -80,16 +99,22 @@ for v = 1:length(vars)
 end
 
 % Save reference cycle
-save ('Load_Points/ReferenceCycle', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_%d_kW.mat', powerLevel);
+save (filename, 'cycle');
 
 % Save individual segments
 cycle = DiscHarrowSegment;
-save('Load_Points/ReferenceCycle_DiscHarrow.mat', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_DiscHarrow_%d_kW.mat', powerLevel);
+save(filename, 'cycle');
 cycle = TransportSegment;
-save('Load_Points/ReferenceCycle_Transport.mat', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_Transport_%d_kW.mat', powerLevel);
+save(filename, 'cycle');
 cycle = FertilizingSegment;
-save('Load_Points/ReferenceCycle_Fertilizing.mat', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_Fertilizing_%d_kW.mat', powerLevel);
+save(filename, 'cycle');
 cycle = SeederSegment;
-save('Load_Points/ReferenceCycle_Seeding.mat', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_Seeding_%d_kW.mat', powerLevel);
+save(filename, 'cycle');
 cycle = MowerSegment;
-save('Load_Points/ReferenceCycle_Mowing.mat', 'cycle');
+filename = sprintf('Load_Points/ReferenceCycle_Mowing_%d_kW.mat', powerLevel);
+save(filename, 'cycle');
