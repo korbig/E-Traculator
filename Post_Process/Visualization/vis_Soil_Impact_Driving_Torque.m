@@ -1,24 +1,29 @@
 %% Plot Impact of CI
-filename = '314_Säen_Field1.csv'; 
+filename = '314_Sowing.csv'; 
 % Read the CSV file into a table
 rec_cycle = readtable(filename);
 
-% Tire
-tire_r=VF650I60R38(400); %Rear Tire
-tire_f=Front_540I65R24(400); %Front Tire
+rear_axle_load = 0.6;  % Value based on Fendt 718 Vario from Ettl (Axle load derived from DLG Test Fendt 724 Vario)
+tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
+% split_r_f = ((1- rear_axle_load) / (rear_axle_load) * tau + 1)^(-1); % Split load, Mailhammer
+split_r_f=4060/6380; % Measurement
+
+CI= [450]; % Soil
+VEH.m_kg=6380; %mass
+VEH.lead_fw=1.0369; % lead of front wheels 2.58% (Matteti)
+VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; %
+VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
+
+% Tire Soil Parameters
+CI_f=450; % Firm, Stubble at springtime Renius S.31
+tire_f=Front_540I65R24(CI_f,VEH.Fwf_kN); %Front Tire
+CI_r=CI_f*(1+1.8*exp(-0.11*tire_f(6))); % Multi Pass Brixius
+
+tire_r=VF650I60R38(CI_r); %Rear Tire
 
 % tire_r=Rear_420I85R30(400); %Rear Tire
 % tire_f=Front_320I85R20(400); %Front Tire
 
-rear_axle_load = 0.6;  % Value based on Fendt 718 Vario from Ettl (Axle load derived from DLG Test Fendt 724 Vario)
-tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
-split_r_f = ((1- rear_axle_load) / (rear_axle_load) * tau + 1)^(-1); % Split load
-
-CI= [400 450 500]; % Soil
-VEH.m_kg=6380; %mass
-VEH.lead_fw=1.0258; % lead of front wheels 2.58% (Matteti)
-VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; %
-VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
 %Slip
 s_f= movmean(slip(smooth(rec_cycle.FrontAxleSpeed__km_h_./3.6),smooth(rec_cycle.SpeedOverGround__m_s_)),100); %slip
 s_f(s_f>1)=1;
@@ -48,8 +53,10 @@ legend show
 hold on; 
 
 for i = 1:length(CI)
-    tire_r(3) = CI(i);
     tire_f(3) = CI(i);
+    % tire_f(3) = CI(i);
+    tire_r(3)=CI*(1+1.8*exp(-0.11*tire_f(6))); %Multi-pass
+
     [kr, rhor] = tire_model(VEH.Fwr_kN, s_r, tire_r); % Tire model
     [kf, rhof] = tire_model(VEH.Fwf_kN, s_f, tire_f); % Tire model
     
@@ -63,9 +70,9 @@ for i = 1:length(CI)
     % Plot in Figure 1
     figure(1);
     plot(s_sorted_f, kf(indices_f), 'DisplayName', ['fw, CI =', num2str(CI(i))]);
-    plot(s_sorted_r, kf(indices_r), 'DisplayName', ['rw, CI =', num2str(CI(i))]);
-    xlim([0, 0.3]);  
-    xlabel('Schlupf');
+    plot(s_sorted_r, kr(indices_r), 'DisplayName', ['rw, CI =', num2str(CI(i))]);
+    xlim([0, 0.3]); ylim([0 1])
+    xlabel('Slip');
     ylabel('$\kappa$', 'Interpreter', 'latex');
     
     % Plot in Figure 2

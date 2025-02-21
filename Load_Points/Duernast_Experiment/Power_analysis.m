@@ -1,4 +1,4 @@
-clearvars -except fitted_kappa
+clearvars -except fitted_kappa VEH
 load('16.mat');
 %data=readtable('T020_Schlupf_längs_RH100.csv');
 vars=who; 
@@ -63,13 +63,15 @@ end
 
 
 % Tire
-CI= 400; % Soil
-tire_r=VF650I60R38(CI); %Rear Tire
-tire_f=Front_540I65R24(CI); %Front Tire
+CI_f=450; % Wet soft or loose sandy soils S.31
+tire_f=Front_540I65R24(CI_f,VEH.Fwf_kN); %Front Tire
+CI_r=CI_f*(1+1.8*exp(-0.11*tire_f(6))); % Multi Pass Brixius
+tire_r=VF650I60R38(CI_r); %Rear Tire
+
 % Vehicle
-split_r_f = 2320/4060; 
+split_r_f = 4060/6380; 
 VEH.m_kg=6380; %mass
-VEH.fw_lead=1.025;
+VEH.fw_lead=1.0369;
 VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; 
 VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000; 
 %Motor Power
@@ -93,13 +95,14 @@ P_Experiment_W = (fitted_kappa(sl_f)'+0.08)*(VEH.m_kg*9.81/1000).* WheelBasedMac
 P_RearDraft_kW=[F_RearDraft_N 0]/1000.* GroundBasedMachineSpeed;
 %Visualization
 plot(d,P_Driving_W); hold on
-plot(d,P_Driving_W./0.76+4.5);
-plot(d,P_Experiment_W./0.76+4.5)
+%plot(d,P_Driving_W./0.76+4.5);
+%plot(d,P_Experiment_W./0.76+4.5)
 plot(d,P_RearDraft_kW)
-plot(d,(P_RearDraft_kW+2*(rhor*VEH.Fwr_kN+rhof*VEH.Fwf_kN).*WheelBasedMachineSpeed)*1/0.76+4.5)
+%plot(d,(P_RearDraft_kW+2*(rhor*VEH.Fwr_kN+rhof*VEH.Fwf_kN).*WheelBasedMachineSpeed)*1/0.76+4.5)
 plot(distance,P,'k')
-xlim([0,30]); ylim([0 50]); xlabel('Distance [m]'); ylabel('Power [kW]'); grid on
+xlim([0,22]); ylim([0 30]); xlabel('Distance [m]'); ylabel('Power [kW]'); grid on
 
 yyaxis right;
 plot(d,sl_f); ylabel('Slip')
-legend('Driving Power from slip (kappa+rho, model)','Driving Power from slip (kappa+rho, model) at motor','Driving Power from slip (kappa+rho, measured) at motor','Rear Draft Power','P Rear Draft + Rolling Resistance Power (model) at Motor','Motor Power','Slip')
+%legend('Driving Power from slip (kappa+rho, model)','Driving Power from slip (kappa+rho, model) at motor','Driving Power from slip (kappa+rho, measured) at motor','Rear Draft Power','P Rear Draft + Rolling Resistance Power (model) at Motor','Motor Power','Slip')
+legend('Driving Power from slip (kappa+rho)','Rear Draft Power (measured)','Motor Power (measured)','Slip (measured)')

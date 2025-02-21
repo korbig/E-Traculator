@@ -1,6 +1,6 @@
 % Define filenames and corresponding labels
 files = {'T016_Schlupf_längs_RH79.csv'}; %'T018_Schlupf_längs_RH22.csv', 'T016_Schlupf_längs_RH79.csv', 'T020_Schlupf_längs_RH100.csv'
-labels = {'RH22', 'RH79', 'RH100'};
+labels = {'Rear Hitch Position 22%', 'RH79', 'RH100'};
 colors = {'b', 'r', 'g'}; % Colors for each dataset
 symbols = {'o', 's', 'd'}; % Different symbols for scatter plots
 
@@ -62,20 +62,23 @@ for i = 1:length(files)
         'MarkerFaceColor', colors{i}, ...    % Fill color for the marker
         'MarkerFaceAlpha', 0.1, ...          % Transparency for the marker fill
         'MarkerEdgeAlpha', 0.1, ...          % Transparency for the marker edge
-        'DisplayName', ['Measured ' labels{i}]);
+        'DisplayName', ['Measured, ' labels{i}]);
     
     % Plot the fitted curve
     plot(s_sort, fitted_values, ...
         'LineWidth', 1.5, ...
-        'DisplayName', [fit_type ' Fit ' labels{i}], ...
+        'DisplayName', [fit_type ' Fit, ' labels{i}], ...
         'Color', colors{i});
 end
 
 % Add labels, title, and legend
+
+[kf, rhof] = tire_model(VEH.Fwf_kN, s_sort, Tire_f);
+plot(s_sort,kf,'r','DisplayName','\kappa (2.15a) with Bn=27.17 (CI=450)')
 xlabel('Slip');
 ylabel('$\kappa$', 'Interpreter', 'latex');
 title('Net Traction Coefficient');
-xlim([0 0.5]);
+xlim([0 0.5]); ylim([0 0.7])
 legend('Location', 'best');
 grid on;
 
