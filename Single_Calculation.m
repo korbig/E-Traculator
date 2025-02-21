@@ -19,13 +19,12 @@ addpath(genpath(currentScriptPath));
 operation="ReferenceCycle_Transport_110_kW";
 load(operation) 
 
-
+%% Tractor configuration
+tractor_config;
 %% Simulation parameter
-
-%% !!!
 % Definition of the desired drivetrain configuration
 timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s for Ettl data)
-topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
+topo = 1; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
 % mot_type = "IM"; % PSM, IM
 % mot_pwr_r = 132.5; % Rear motor power in kW
 % mot_pwr_f = 40; % Front motor power in kW
@@ -39,9 +38,9 @@ shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimu
 %% !!!
 
 %Vehicle parameter
-tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
-tire_diam_r = 1.5;  % in m.   
-tire_diam_f = tau * tire_diam_r; % in m.    
+tau = tire_diam_f/tire_diam_r;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
+%tire_diam_r = 1.5;  % in m.   
+%tire_diam_f = tau * tire_diam_r; % in m.    
 v_max = 40;  % in km/h
 
 % Calculate overall tractor power
