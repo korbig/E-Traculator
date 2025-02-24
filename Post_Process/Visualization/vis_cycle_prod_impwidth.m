@@ -13,7 +13,7 @@ col={prim_blue,akz_orange,akz_green};
 markers = {'o', 's', 'd', 'x', '*'};
 figure(1); hold on; 
 %% Variables
-Operation=["ReferenceCycle_Mowing","ReferenceCycle_Seeding","ReferenceCycle_DiscHarrow"];
+Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW"];
 Implement_factor=[0.5, 1, 1.5];
 Transparent=[1,0.5,0.3];
 %% Legend
@@ -28,20 +28,22 @@ for i = 1:length(markers(1:3))
 end
 
 % 2. Schleife: Farben erklären (gleiche Markerform für alle)
-for j = 1:length(col)
+opt_goal=["Reference","Worst Case","Disc Harrow"];
+for j = 1:length(col)-1
     h = scatter(nan, nan, 100,'MarkerEdgeColor', col{j}, 'Marker','o'); % Unsichtbare Punkte
+    legendHandles = [legendHandles; h];
+
+    legendEntries{end+1} = sprintf('Optimized for: %s', opt_goal(j));
+end
+% 3. Schleife für Optimierungsziel
+
+for j = 1:length(Transparent)
+    h = scatter(nan, nan, 100,'filled','MarkerFaceColor',prim_blue,'MarkerEdgeColor', prim_blue, 'Marker','o','MarkerEdgeAlpha', Transparent(j),'MarkerFaceAlpha', Transparent(j)); % Unsichtbare Punkte
     legendHandles = [legendHandles; h];
     legendEntries{end+1} = sprintf('Implement Variation = %.1f', Implement_factor(j));
 end
-% 3. Schleife für Optimierungsziel
-opt_goal=["Reference","Seeding","Disc Harrow"];
-for j = 1:length(Transparent)-1
-    h = scatter(nan, nan, 100,'filled','MarkerFaceColor',prim_blue,'MarkerEdgeColor', prim_blue, 'Marker','o','MarkerEdgeAlpha', Transparent(j),'MarkerFaceAlpha', Transparent(j)); % Unsichtbare Punkte
-    legendHandles = [legendHandles; h];
-    legendEntries{end+1} = sprintf('Optimized for: %s', opt_goal(j));
-end
 %% Simulate operations: Efficiency
-Opt_Config_RC_1702
+Opt_Config_RC_2402
 for i=1:length(Operation)
     for k=1:length(Implement_factor)
         operation=Operation(i);
@@ -50,10 +52,10 @@ for i=1:length(Operation)
         Longitudinal_init;
         out=sim('Longitudinal_sim.slx');
         LDS_PostP; clear out
-        scatter(Imp.b*imp_factor,Prod_kwHIha,100, 'MarkerEdgeColor',col{k}, 'Marker', markers{i});
+        scatter(Imp.b*imp_factor,Prod_kwHIha,100,'MarkerEdgeAlpha', Transparent(k), 'MarkerEdgeColor',col{1}, 'Marker', markers{i});
     end
 end
-Opt_Config_SC_1702
+Opt_Config_WC_2402
 for i=1:length(Operation)
     for k=1:length(Implement_factor)
         operation=Operation(i);
@@ -62,10 +64,10 @@ for i=1:length(Operation)
         Longitudinal_init;
         out=sim('Longitudinal_sim.slx');
         LDS_PostP; clear out
-        scatter(Imp.b*imp_factor,Prod_kwHIha,100, 'MarkerEdgeAlpha', Transparent(2),'MarkerEdgeColor',col{k}, 'Marker', markers{i});
+        scatter(Imp.b*imp_factor,Prod_kwHIha,100, 'MarkerEdgeAlpha', Transparent(k),'MarkerEdgeColor',col{2}, 'Marker', markers{i});
     end
 end
 legend(legendHandles, legendEntries, 'Location', 'best');
 ylim([0 35]); 
 xlim([0 15])
-grid on; xlabel("Implement Width [m]");ylabel("Effictivity [kWh/ha]")
+grid on; xlabel("Implement Width [m]");ylabel("Energy Consumption [kWh/ha]")

@@ -1,0 +1,8 @@
+%% Optimized Vehicle Configuration
+% 110 kW Harrow, all possible variants
+mot_type = "PSM"; % PSM, IM
+mot_pwr_r = 65; % Rear motor power in kW
+mot_pwr_f = 45; % Front motor power in kW
+mot_pwr_central = 110; % Central motor power in kW
+n_i = 2; % Number of gears
+phi = 1.7; % Gear step

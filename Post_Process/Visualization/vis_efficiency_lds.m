@@ -15,10 +15,10 @@ figure(1); hold on;
 s1=scatter(nan,nan,'Marker','x','MarkerEdgeColor',col{1});
 s2=scatter(nan,nan,'Marker','o','MarkerEdgeColor',col{2});
 s3=scatter(nan,nan,'Marker','s','MarkerEdgeColor',col{3});
-Operation=["ReferenceCycle_Mowing","ReferenceCycle_Seeding","ReferenceCycle_DiscHarrow","ReferenceCycle_Fertilizing","ReferenceCycle_Transport"];
+Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_RC_1702; %Optimized on Refenrence Cycle 
+    Opt_Config_RC_2402; %Optimized on Refenrence Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -31,7 +31,7 @@ grid on; ylabel("Total Drivetrain Efficiency \eta [-]"); title('Efficiency Desig
 
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_TC_1702; %Optimized on Transport Cycle 
+    Opt_Config_WC_2402; %Optimized on Transport Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -40,7 +40,7 @@ for i=1:length(Operation)
 end    
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_SC_1702; %Optimized on Seeding Cycle 
+    Opt_Config_1G_2402; %Optimized on Seeding Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -48,4 +48,4 @@ for i=1:length(Operation)
     scatter(i+1,lds.eta_total,'SizeData',200,'Marker','s','MarkerEdgeColor',col{3});
 end
 
-legend([s1,s2,s3],'Reference Config.','Transport Config.','Seeding Config.')
+legend([s1,s2,s3],'Reference Config.','Worst Case Config.','One Gear Config.')

@@ -1,6 +1,5 @@
 %% Longitudinal Post Process
 clear lds
-operation='314_Sowing';
 filter=100;
 lds.T_r_load= out.T_r_load(1:filter:end);%/FD_r.i;
 lds.n_r_load=out.n_r_load(1:filter:end);
@@ -23,22 +22,25 @@ PTO_Power_kW=cycle.PTO_power(1:10:end);
 PTO_Power_kW(isnan(PTO_Power_kW))=0;
 %% Calculate field size
 field_dist_m=trapz(lds.time_s,lds.v_COG_mIs.*lds.working);
-Area_ha=field_dist_m(end)*Imp.b/10000
+Area_ha=field_dist_m(end)*Imp.b/10000;
+if operation=="ReferenceCycle_Fertilizing_110_kW"
+    Area_ha=lds.dist_m(end)*Imp.b/10000;
+end
 %% Calculate motor power & energy at every time step
 lds.motor_load_r.P = lds.motor_load_r.T.* lds.motor_load_r.n*2*pi/(60*1000); 
 lds.motor_load_f.P = lds.motor_load_f.T.* lds.motor_load_f.n*2*pi/(60*1000); 
 mot_load.E = sum(lds.motor_load_r.P  .* topo/2)/3600+sum(lds.motor_load_f.P  .* topo/2)/3600;
-integral_E = trapz(lds.time_s, lds.motor_load_r.P*topo/2+lds.motor_load_f.P*topo/2)./3600 %+ sum(PTO_Power_kW)/3600  %*topo/2
+integral_E = trapz(lds.time_s, lds.motor_load_r.P*topo/2+lds.motor_load_f.P*topo/2)./3600 + sum(PTO_Power_kW(1:1/timestep:end))/3600  %*topo/2
 if out.stop_r(end) == 1 %|| stop_r == 1 || stop_f == 1
        integral_E=100000; %Assign Consumed Energy = 100000 if load point cannot be reached in any of the gears, Drivetrain configuration not possible
 end
-Prod_kwHIha=integral_E(end)/Area_ha
-Timeliness_hIha=(lds.time_s(end)/3600)/Area_ha
+Prod_kwHIha=integral_E(end)/Area_ha *1.137 % Auxilaries
+Timeliness_hIha=(lds.time_s(end)/3600)/Area_ha *1.137 % Auxilaries 
 %% Calculate Efficiency
 lds.P_f_load_kW=lds.T_f_load.* lds.n_f_load*2*pi/(60*1000);
 lds.P_r_load_kW=lds.T_r_load.* lds.n_r_load*2*pi/(60*1000);
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600;
-lds.eta_total=lds.E_wheels_kWh/integral_E;
+lds.eta_total=lds.E_wheels_kWh/(integral_E - sum(PTO_Power_kW(1:1/timestep:end))/3600);
 %% VISUALIZE LDS
 %%%
 % vis_load_cycle(cycle, operation)  

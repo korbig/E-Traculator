@@ -62,6 +62,7 @@ if operation=="ReferenceCycle_Transport_110_kW"
   Imp.transport=1;
   Imp.m_kg=17000-VEH.m_kg;
   Imp.Cr=0.1;
+  Imp.b=0;
 end
 %% Load Tractor 
 tractor_config;

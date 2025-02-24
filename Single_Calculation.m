@@ -15,8 +15,8 @@ addpath(genpath(currentScriptPath));
 % operation = ['Transport'];
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
-% directly load the other cycles, example: load("ReferenceCycle.mat")
-operation="ReferenceCycle_Transport_110_kW";
+% % directly load the other cycles, example: load("ReferenceCycle.mat")
+% operation="ReferenceCycle_DiscHarrow_110_kW";
 load(operation) 
 
 %% Tractor configuration
@@ -24,14 +24,14 @@ tractor_config;
 %% Simulation parameter
 % Definition of the desired drivetrain configuration
 timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s for Ettl data)
-topo = 1; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
+topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle individual), or 4 motors (wheel individual)
 % mot_type = "IM"; % PSM, IM
 % mot_pwr_r = 132.5; % Rear motor power in kW
 % mot_pwr_f = 40; % Front motor power in kW
 % mot_pwr_central = 110; % Central motor power in kW
 % n_i = 1; % Number of gears
 % phi = 2.29; % Gear step
-Opt_Config_RC_1702; % Optimized Config
+% Opt_Config_1G_2402; % Optimized Config
 
 % Select shift mode
 shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
