@@ -38,7 +38,7 @@ end
 %% Cycle specific parameter
 if operation=="ReferenceCycle_Mowing_110_kW"
   F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor;%*Imp.b/Imp.b_ref;%*50/112;
-  CI_f=1300;
+  CI_f=1200;
   Imp.b=8.3;
 end
 if operation=="ReferenceCycle_Seeding_110_kW"
@@ -48,7 +48,7 @@ if operation=="ReferenceCycle_Seeding_110_kW"
 end
 if operation=="ReferenceCycle_DiscHarrow_110_kW"
   F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor;%*Imp.b/Imp.b_ref;%*50/112;
-  CI_f=1300; 
+  CI_f=900; 
   Imp.b=3;
 end
 if operation=="ReferenceCycle_Fertilizing_110_kW"
@@ -57,7 +57,7 @@ if operation=="ReferenceCycle_Fertilizing_110_kW"
   Imp.b=25;
 end
 if operation=="ReferenceCycle_Transport_110_kW"
-  CI_f=2000; 
+  CI_f=1800; 
   F_RearDraft_N=zeros(length(cycle.speed([true; abs(diff(cycle.distance_m)) > 0.01])),1);
   Imp.transport=1;
   Imp.m_kg=17000-VEH.m_kg;

@@ -28,8 +28,8 @@ for i = 1:length(markers(1:3))
 end
 
 % 2. Schleife: Farben erklären (gleiche Markerform für alle)
-opt_goal=["Reference","Worst Case","Disc Harrow"];
-for j = 1:length(col)-1
+opt_goal=["Reference","Worst Case","One Gear"];
+for j = 1:length(col)
     h = scatter(nan, nan, 100,'MarkerEdgeColor', col{j}, 'Marker','o'); % Unsichtbare Punkte
     legendHandles = [legendHandles; h];
 
@@ -65,6 +65,18 @@ for i=1:length(Operation)
         out=sim('Longitudinal_sim.slx');
         LDS_PostP; clear out
         scatter(Imp.b*imp_factor,Prod_kwHIha,100, 'MarkerEdgeAlpha', Transparent(k),'MarkerEdgeColor',col{2}, 'Marker', markers{i});
+    end
+end
+Opt_Config_1G_2502
+for i=1:length(Operation)
+    for k=1:length(Implement_factor)
+        operation=Operation(i);
+        Single_Calculation;
+        imp_factor=Implement_factor(k);
+        Longitudinal_init;
+        out=sim('Longitudinal_sim.slx');
+        LDS_PostP; clear out
+        scatter(Imp.b*imp_factor,Prod_kwHIha,100, 'MarkerEdgeAlpha', Transparent(k),'MarkerEdgeColor',col{3}, 'Marker', markers{i});
     end
 end
 legend(legendHandles, legendEntries, 'Location', 'best');

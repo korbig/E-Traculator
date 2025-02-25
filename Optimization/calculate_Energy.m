@@ -14,8 +14,8 @@ for o=1:length(Operation)
     %operation = cyc(i);
     load(Operation(o));
     % load("Seeder_ftm.mat")
-    
-    
+    %% Tractor configuration
+    tractor_config;   
     %% Simulation parameter
     
     %% !!!
@@ -30,13 +30,13 @@ for o=1:length(Operation)
     phi = Gearstep; % gear step
     
     % Select shift mode
-    shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
+    shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
     %% !!!
     
     %Vehicle parameter
-    tau = 1.41/1.81;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
-    tire_diam_r = 1.5;  % in m.   
-    tire_diam_f = tau * tire_diam_r; % in m.    
+    tau = tire_diam_f/tire_diam_r;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
+    % tire_diam_r = 1.5;  % in m.   
+    % tire_diam_f = tau * tire_diam_r; % in m.    
     v_max = 40;  % in km/h
     
     % Calculate overall tractor power

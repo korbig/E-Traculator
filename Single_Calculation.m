@@ -16,7 +16,7 @@ addpath(genpath(currentScriptPath));
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
 % % directly load the other cycles, example: load("ReferenceCycle.mat")
-% operation="ReferenceCycle_DiscHarrow_110_kW";
+% operation="ReferenceCycle_Fertilizing_110_kW";
 load(operation) 
 
 %% Tractor configuration
@@ -31,10 +31,10 @@ topo = 2; % Drivetrain architecture: 1 motor (central motor), 2 motors (axle ind
 % mot_pwr_central = 110; % Central motor power in kW
 % n_i = 1; % Number of gears
 % phi = 2.29; % Gear step
-% Opt_Config_1G_2402; % Optimized Config
+% Opt_Config_RC_2402; % Optimized Config
 
 % Select shift mode
-shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
+shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
 %% !!!
 
 %Vehicle parameter

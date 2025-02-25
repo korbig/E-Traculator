@@ -1,5 +1,5 @@
 %% Optimized Vehicle Configuration
-% 110 kW Worst Case, all possible variants
+% 110 kW One Gear, all possible variants
 mot_type = "PSM"; % PSM, IM
 mot_pwr_r = 75; % Rear motor power in kW
 mot_pwr_f = 40; % Front motor power in kW

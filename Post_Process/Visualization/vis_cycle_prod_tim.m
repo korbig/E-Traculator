@@ -65,7 +65,7 @@ for i=1:length(Operation)
         scatter(Prod_kwHIha,Timeliness_hIha^-1,100,'MarkerEdgeAlpha', Transparent(k), 'MarkerEdgeColor',col{2}, 'Marker', markers{i});
     end
 end
-Opt_Config_1G_2402
+Opt_Config_1G_2502
 for i=1:length(Operation)
     for k=1:length(velocity)
         operation=Operation(i);
@@ -80,5 +80,5 @@ end
 
 %xticks([1 2 3 4 5 6 7]); xticklabels({' ','Mowing', 'Seeding', 'DiscHarrow', 'Fertilizing', 'Transport', ' '});
 legend(legendHandles, legendEntries, 'Location', 'best');
-ylim([0 35]); xlim([0 25])
+ylim([0 35]); xlim([0 35])
 grid on; xlabel("Energy Consumption [kWh/ha]");ylabel("Productivity [ha/h]")

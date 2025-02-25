@@ -27,7 +27,7 @@ for i=1:length(Operation)
 end
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_1G_2402; %Optimized on Refenrence Cycle 
+    Opt_Config_1G_2502; %Optimized on Refenrence Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -35,6 +35,6 @@ for i=1:length(Operation)
     scatter(i+1,integral_E,'SizeData',200,'Marker','o','MarkerEdgeColor',col{1});
 end
 xticks([1 2 3 4 5 6 7]); xticklabels({' ','Mowing', 'Seeding', 'Disc Harrow', 'Fertilizing', 'Transport', ' '});
-xlim([1 7]);ylim([0.3 3.5])
+xlim([1 7]);ylim([0 3.5])
 legend([s1,s2],'Reference Config.','One Gear Config.')
 grid on; ylabel("Energy [kWh]"); title('Energy Consumption')
