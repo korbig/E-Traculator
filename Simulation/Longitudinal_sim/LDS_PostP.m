@@ -18,7 +18,7 @@ lds.motor_load_f.n(1,:)=out.mot_load_f_n_1Imin(1:filter:end);
 lds.T_f_load= out.T_f_load(1:filter:end);%/FD_r.i;
 lds.n_f_load=out.n_f_load(1:filter:end);
 %% From static simulation
-PTO_Power_kW=cycle.PTO_power;
+PTO_Power_kW=cycle.PTO_power;%*imp_factor;%*vel_factor;
 PTO_Power_kW(isnan(PTO_Power_kW))=0;
 %% Calculate field size
 field_dist_m=trapz(lds.time_s,lds.v_COG_mIs.*lds.working);
@@ -33,6 +33,9 @@ mot_load.E = sum(lds.motor_load_r.P  .* topo/2)/3600+sum(lds.motor_load_f.P  .* 
 integral_E = trapz(lds.time_s, lds.motor_load_r.P+lds.motor_load_f.P)./3600 + sum(PTO_Power_kW(1:1/timestep:end))/3600  %*topo/2
 if out.stop_r(end) == 1 %|| stop_r == 1 || stop_f == 1
        integral_E=100000; %Assign Consumed Energy = 100000 if load point cannot be reached in any of the gears, Drivetrain configuration not possible
+end
+if topo==1
+    lds.T_f_load=out.T_f_CM_load(1:filter:end);
 end
 Prod_kwHIha=integral_E(end)/Area_ha *1.137 % Auxilaries
 Timeliness_hIha=(lds.time_s(end)/3600)/Area_ha *1.137 % Auxilaries 

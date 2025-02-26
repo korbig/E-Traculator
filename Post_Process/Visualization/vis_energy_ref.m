@@ -34,7 +34,16 @@ for i=1:length(Operation)
     LDS_PostP; clear out
     scatter(i+1,integral_E,'SizeData',200,'Marker','o','MarkerEdgeColor',col{1});
 end
+for i=1:length(Operation)
+    operation=Operation(i);
+    Opt_Config_CM_2602; %Optimized on Refenrence Cycle 
+    Single_Calculation;
+    Longitudinal_init;
+    out=sim('Longitudinal_sim.slx');
+    LDS_PostP; clear out
+    scatter(i+1,integral_E,'SizeData',200,'Marker','s','MarkerEdgeColor',col{1});
+end
 xticks([1 2 3 4 5 6 7]); xticklabels({' ','Mowing', 'Seeding', 'Disc Harrow', 'Fertilizing', 'Transport', ' '});
 xlim([1 7]);ylim([0 3.5])
-legend([s1,s2],'Reference Config.','One Gear Config.')
+legend([s1,s2,s3],'Reference Config.','One Gear Config.','Central Motor Config.')
 grid on; ylabel("Energy [kWh]"); title('Energy Consumption')

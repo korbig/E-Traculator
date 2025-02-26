@@ -2,12 +2,12 @@
 %% Figure Setup
 Corporate_design_colors;
 set(groot, 'defaultFigureUnits', 'centimeters');
-set(groot, 'defaultFigurePosition', [2, 2, 18, 14]); % Standardgröße für alle neuen Figuren
+set(groot, 'defaultFigurePosition', [2, 2, 16, 12]); % Standardgröße für alle neuen Figuren
 set(groot, 'defaultLineLineWidth', 2);
-set(groot, 'defaultAxesFontSize', 12);      % Font size for axes
-set(groot, 'defaultAxesFontName', 'Helvetica'); % Font name for axes
-set(groot, 'defaultTextFontSize', 12);      % Font size for text
-set(groot, 'defaultTextFontName', 'Helvetica'); % Font name for text
+set(groot, 'defaultAxesFontSize', 11);      % Font size for axes
+set(groot, 'defaultAxesFontName', 'Times'); % Font name for axes
+set(groot, 'defaultTextFontSize', 11);      % Font size for text
+set(groot, 'defaultTextFontName', 'Times'); % Font name for text
 lineStyles = {'--',':','-', '--', '-.'};
 col={prim_blue,akz_orange,akz_green};
 markers = {'o', 's', 'd', 'x', '*'};
@@ -28,7 +28,7 @@ for i = 1:length(markers(1:3))
 end
 
 % 2. Schleife: Farben erklären (gleiche Markerform für alle)
-opt_goal=["Reference","Worst Case","One Gear"];
+opt_goal=["Reference","Central Motor","One Gear"];
 for j = 1:length(col)
     h = scatter(nan, nan, 100,'MarkerEdgeColor', col{j}, 'Marker','o'); % Unsichtbare Punkte
     legendHandles = [legendHandles; h];
@@ -55,7 +55,7 @@ for i=1:length(Operation)
         scatter(Imp.b*imp_factor,Prod_kwHIha,100,'MarkerEdgeAlpha', Transparent(k), 'MarkerEdgeColor',col{1}, 'Marker', markers{i});
     end
 end
-Opt_Config_WC_2402
+Opt_Config_CM_2602
 for i=1:length(Operation)
     for k=1:length(Implement_factor)
         operation=Operation(i);
@@ -80,6 +80,6 @@ for i=1:length(Operation)
     end
 end
 legend(legendHandles, legendEntries, 'Location', 'best');
-ylim([0 35]); 
+ylim([0 45]); 
 xlim([0 15])
 grid on; xlabel("Implement Width [m]");ylabel("Energy Consumption [kWh/ha]")
