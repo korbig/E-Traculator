@@ -211,7 +211,7 @@ gear_step_bounds = 1:0.1: 3; % Lower and upper bounds for gear step
 rear_power_levels = 50:5:150;  % Rear motor power constraints
 front_power_levels = 10:5:60; % Front motor power constraints
 central_power_levels = 30:2.5:60;  % Central motor power constraints
-implement_width = 1.5:1:1.5;  % Central motor power constraints
+implement_width = 1.5:1:1.5;  % Implement width constraints
 
 % Adjust optimization variables and bounds based on topology
 if topo == 1
@@ -246,11 +246,11 @@ iterationBestValues = [];
 
 % Set options for the PSO solver
 options = optimoptions('particleswarm', ...
-    'SwarmSize', 2, ...           % Number of particles in the swarm
-    'MaxIterations', 0, ...       % Maximum number of iterations
+    'SwarmSize', 200, ...           % Number of particles in the swarm
+    'MaxIterations', 50, ...       % Maximum number of iterations
     'InertiaRange', [0.7, 1.1], ... % Inertia weight range
-    'SocialAdjustmentWeight', 1.49, ... % Weight for social (global) influence
-    'SelfAdjustmentWeight', 0.49, ...   % Weight for cognitive (local) influence
+    'SocialAdjustmentWeight', 0.2, ... % Weight for social (global) influence
+    'SelfAdjustmentWeight', 0.5, ...   % Weight for cognitive (local) influence
     'Display', 'iter', ...          % Display iteration information
     'OutputFcn', @psoOutputFunction, ... % Set the custom output function
     'UseParallel', true,...
@@ -326,18 +326,34 @@ title('Optimization Progress');
 grid on;
 
 % Function definitions must be below this point
-function stop = psoOutputFunction(optimValues, state)
-    global iterationBestValues;
-    stop = false; % Continue optimization
-    switch state
-        case 'init'
-            iterationBestValues = []; % Reset the global variable at the start
-        case 'iter'
-            iterationBestValues(end+1) = optimValues.bestfval; % Store the best fitness value
-        case 'done'
-            % Finalize or clean up if needed (optional)
-    end
-end
+function stop = psoOutputFunction(optimValues, state)  
+    global iterationBestValues stagnationCount;  
+    stop = false;  
+    improvementThreshold = 0.001; % 0.1% improvement  
+
+    switch state  
+        case 'init'  
+            iterationBestValues = [];  
+            stagnationCount = 0;  
+        case 'iter'  
+            iterationBestValues(end+1) = optimValues.bestfval;  
+            % Check for stagnation  
+            if numel(iterationBestValues) > 1  
+                improvement = abs(iterationBestValues(end-1) - iterationBestValues(end));  
+                if improvement < improvementThreshold * iterationBestValues(end-1)  
+                    stagnationCount = stagnationCount + 1;  
+                else  
+                    stagnationCount = 0;  
+                end  
+            end  
+            % Terminate if stagnation exceeds 20 iterations  
+            if stagnationCount >= 20  
+                stop = true;  
+            end  
+        case 'done'  
+            % Cleanup (optional)  
+    end  
+end  
 
 % Helper function to decode machine type
 function type = machineType(value)
