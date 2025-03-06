@@ -198,7 +198,7 @@ for o=1:length(Operation)
     PTO_Power_kW=cycle.PTO_power(1:10:end);
     PTO_Power_kW(isnan(PTO_Power_kW))=0;
     % E = sum(lds.mot_load_r.P  .* topo/2)/3600+sum(lds.mot_load_f.P  .* topo/2)/3600;
-    integral_E = trapz(lds.time_s, lds.motor_load_r.P*topo/2+lds.motor_load_f.P*topo/2)./3600 %+ sum(PTO_Power_kW)/3600
+    integral_E = trapz(lds.time_s, lds.motor_load_r.P+lds.motor_load_f.P)./3600 %+ sum(PTO_Power_kW)/3600
     % Area_ha=out.s_COG_m(end)*Imp.b/10000;
     clear out lds
     Simulink.sdi.clear

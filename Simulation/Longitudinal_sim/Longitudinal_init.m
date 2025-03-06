@@ -71,7 +71,7 @@ s_m=cycle.distance_m([true; abs(diff(cycle.distance_m)) > 0.01]);
 s_m=s_m-s_m(1);
 F_RearDraft_N(F_RearDraft_N>0)=0;
 Status=cycle.rear_hitch_working_numeric([true; abs(diff(cycle.distance_m)) > 0.01]);
-v_mIs=cycle.speed_over_ground_kmh([true; abs(diff(cycle.distance_m)) > 0.01])/3.6;%*vel_factor;
+v_mIs=cycle.speed_over_ground_kmh([true; abs(diff(cycle.distance_m)) > 0.01])/3.6;%*vel_factor;%*vel_factor;
 h_m=cycle.altitude_m([true; abs(diff(cycle.distance_m)) > 0.01]);
 v_wheel_mIs=cycle.speed([true; abs(diff(cycle.distance_m)) > 0.01])./3.6;
 

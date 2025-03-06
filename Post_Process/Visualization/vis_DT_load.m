@@ -83,9 +83,9 @@
 function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     % Create figure with specified size 
     figure('Units', 'centimeters', 'Position', [0, 0, 9, 8]); % 9 cm wide, 6 cm tall 
-    
+    tractor_config;
     % Tire diameter and radius
-    tire_diameter = 1.5; % in meters
+    tire_diameter = tire_diam_r; % in meters
     tire_radius = tire_diameter / 2; % in meters
 
     % Conversion factor from wheel speed in RPM to km/h
