@@ -16,7 +16,7 @@ addpath(genpath(currentScriptPath));
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
 % % directly load the other cycles, example: load("ReferenceCycle.mat")
-% operation="ReferenceCycle_Fertilizing_110_kW";
+% operation="ReferenceCycle_Transport_110_kW";
 load(operation) 
 
 %% Tractor configuration
@@ -31,17 +31,17 @@ timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s f
 % mot_pwr_central = 110; % Central motor power in kW
 % n_i = 1; % Number of gears
 % phi = 2.29; % Gear step
-% Opt_Config_RC_2402; % Optimized Config
+% Opt_Config_1G_2602; % Optimized Config
 
 % Select shift mode
-shift_mode = "Hys-Band";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
+shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
 %% !!!
 
 %Vehicle parameter
 tau = tire_diam_f/tire_diam_r;  % tire size ratio, based on Fendt 718 Vario: 1.81 m (rear), 1.41 m (front)
 %tire_diam_r = 1.5;  % in m.   
 %tire_diam_f = tau * tire_diam_r; % in m.    
-v_max = 40;  % in km/h
+%v_max = 50;  % in km/h
 
 % Calculate overall tractor power
 if topo == 1 

@@ -19,7 +19,12 @@ lds.T_f_load= out.T_f_load(1:filter:end);%/FD_r.i;
 lds.n_f_load=out.n_f_load(1:filter:end);
 
 lds.slip_r=out.slip_r(1:filter:end);
+lds.kappa_r=out.kappa_r(1:filter:end);
+lds.rho_r=out.rho_r(1:filter:end);
+
 lds.slip_f=out.slip_f(1:filter:end);
+lds.kappa_f=out.kappa_f(1:filter:end);
+lds.rho_f=out.rho_f(1:filter:end);
 %% From static simulation
 PTO_Power_kW=cycle.PTO_power;%*imp_factor;%*vel_factor;
 PTO_Power_kW(isnan(PTO_Power_kW))=0;
@@ -50,6 +55,13 @@ lds.P_r_load_kW=lds.T_r_load.* lds.n_r_load*2*pi/(60*1000);
 if topo ==1; lds.P_f_load_kW=lds.P_r_load_kW * (1-split_r_f)/split_r_f; end
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600;
 lds.eta_total=lds.E_wheels_kWh/((integral_E - PTO_Energy_kWh)/1.137);
+%% Calculate Tractive Efficiency
+lds.eta_r_T=lds.kappa_r./(lds.kappa_r+lds.rho_r).*(1-lds.slip_r);
+lds.eta_f_T=lds.kappa_f./(lds.kappa_f+lds.rho_f).*(1-lds.slip_f);
+lds.eta_r_T=min(1, max(-1, lds.eta_r_T));
+lds.eta_f_T=min(1, max(-1, lds.eta_f_T));
+lds.mean_eff_r_T=trapz(lds.time_s,lds.P_r_load_kW.*lds.eta_r_T)./trapz(lds.time_s,lds.P_r_load_kW);
+lds.mean_eff_f_T=trapz(lds.time_s,lds.P_f_load_kW.*lds.eta_f_T)./trapz(lds.time_s,lds.P_f_load_kW)
 %% VISUALIZE LDS
 %%%
 % vis_load_cycle(cycle, operation)  

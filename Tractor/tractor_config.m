@@ -7,6 +7,7 @@ VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; % Fendt 211 (https://api.fendt.com/
 VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
 VEH.multi_pass_factor = 2320/4060 * 1.312/1.742; % measured weight distribution of Fendt 314;: mf/mr *df/dr
 VEH.lead_fw=1.0369; % Matteti
+v_max = 50;
 %% Evironment
 rho_air=1.225; % air density
 cw_A= 2*0.9; % Lagnelöv
