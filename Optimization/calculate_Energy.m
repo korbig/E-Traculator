@@ -27,8 +27,8 @@ for o=1:length(Operation)
     mot_pwr_f = Motor_Power_Front; % Front motor power in kW
     mot_pwr_central = Motor_Power_Rear; % Central motor power in kW
     n_i = Number_Gears; %number of gears
-    phi = Gearstep; % gear step
-    
+    phi = Gearstep; % gear step   
+    mot_pwr_PTO = 80; % PTO power
     % Select shift mode
     shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
     %% !!!
@@ -63,9 +63,8 @@ for o=1:length(Operation)
             eff_diff_2WD = 1.187;  % See appendix F for more information
         end
     end
-    % PTO topology
-    mot_pwr_PTO = 60;
-    i_PTO = 2;
+
+
     
     % Initialize stop variables
     stop = 0;
@@ -143,7 +142,7 @@ for o=1:length(Operation)
     
     % Calculate PTO if implement needs PTO
     if length(fieldnames(cycle)) > 4
-        [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type); 
+        [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, mot_type, timestep); 
     end
     %% Longitudinal simulation
     %if stop_r == 0 || stop_f == 0 % To choose only feasible Variants from 

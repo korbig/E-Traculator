@@ -1,13 +1,10 @@
-function [TM_PTO, motor_PTO, inverter_PTO, mot_load, eff_DT, stop] = PTO_Drivetrain(n_load, T_load, PTO_pwr, i_PTO, mot_type) 
+function [TM_PTO, motor_PTO, inverter_PTO, mot_load, eff_DT, stop] = PTO_Drivetrain(n_load, T_load, PTO_pwr, mot_type, timestep) 
 
-%% 1. Definition of design properties (selection of motor size and gear ratio)
-%Constraint: At maximum motor speed at least 1100 rpm (e.g. Renius p. 117)
-% --> i_max = max(n_mot)/1100; 
-TM_PTO.i = i_PTO;   % Transmission gear ratio
-
-%% 2. PTO drivetrain design (Load motor and design transmission)
+%% PTO drivetrain design (Load motor and design transmission)
 [motor_PTO] = load_motor(PTO_pwr, mot_type);
 [inverter_PTO] = load_inverter(PTO_pwr, mot_type);
+
+TM_PTO.i = max(motor_PTO.n)/1100; % Transmission gear ratio -> maximum speed of 1100 rpm for PTO (e.g. Renius p. 117)
 
 % Second transmission stage if gear ratio is too high
 if TM_PTO.i > 6  % Roloff Maschinenelemente p. 722, NWH p. 261: i <= 6 
@@ -101,6 +98,6 @@ end
 mot_load.P = mot_load.T.* mot_load.n*2*pi/(60*1000);
 
 %Calculate energy consumption of motor(s) at one axle
-mot_load.E = sum(mot_load.P)/3600;
+mot_load.E = sum(mot_load.P)*timestep/3600;
 
 end

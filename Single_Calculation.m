@@ -32,6 +32,8 @@ timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s f
 % n_i = 1; % Number of gears
 % phi = 2.29; % Gear step
 % Opt_Config_1G_2602; % Optimized Config
+% PTO topology
+mot_pwr_PTO = 80;
 
 % Select shift mode
 shift_mode = "Hys-Area";  % Possible shift mode: "Hys-Band"; "Hys-Area"; "Minimum_shift"; 
@@ -67,9 +69,7 @@ if topo == 2 || topo == 4
     end
 end
 
-% PTO topology
-mot_pwr_PTO = 60;
-i_PTO = 2;
+
 
 % Initialize stop variables
 stop = 0;
@@ -143,7 +143,7 @@ end
 
 % Calculate PTO if implement needs PTO
 if length(fieldnames(cycle)) > 4
-    [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, i_PTO, mot_type); 
+    [motor_PTO, TM_PTO, motor_load_PTO, eff_PTO] = PTO_Drivetrain(cycle.PTO_speed, cycle.PTO_torque, mot_pwr_PTO, mot_type, timestep); 
 end
 
 
