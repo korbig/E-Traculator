@@ -39,7 +39,7 @@ end
 lds.motor_load_r.P = lds.motor_load_r.T.* lds.motor_load_r.n*2*pi/(60*1000); 
 lds.motor_load_f.P = lds.motor_load_f.T.* lds.motor_load_f.n*2*pi/(60*1000); 
 mot_load.E = sum(lds.motor_load_r.P  .* topo/2)/3600+sum(lds.motor_load_f.P  .* topo/2)/3600;
-integral_E = (trapz(lds.time_s, lds.motor_load_r.P+lds.motor_load_f.P)./3600 + PTO_Energy_kWh)*1.137;  %*topo/2 % Auxilaries
+integral_E = (trapz(lds.time_s, lds.motor_load_r.P+lds.motor_load_f.P)./3600 + PTO_Energy_kWh)/(1-0.137);  %*topo/2 % Auxilaries
 if out.stop_r(end) == 1 %|| stop_r == 1 || stop_f == 1
        integral_E=100000; %Assign Consumed Energy = 100000 if load point cannot be reached in any of the gears, Drivetrain configuration not possible
        Area_ha=0;
@@ -54,14 +54,14 @@ lds.P_f_load_kW=lds.T_f_load.* lds.n_f_load*2*pi/(60*1000);
 lds.P_r_load_kW=lds.T_r_load.* lds.n_r_load*2*pi/(60*1000);
 if topo ==1; lds.P_f_load_kW=lds.P_r_load_kW * (1-split_r_f)/split_r_f; end
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600;
-lds.eta_total=lds.E_wheels_kWh/((integral_E - PTO_Energy_kWh)/1.137);
+lds.eta_total=lds.E_wheels_kWh/((integral_E - PTO_Energy_kWh)*(1-0.137));
 %% Calculate Tractive Efficiency
 lds.eta_r_T=lds.kappa_r./(lds.kappa_r+lds.rho_r).*(1-lds.slip_r);
 lds.eta_f_T=lds.kappa_f./(lds.kappa_f+lds.rho_f).*(1-lds.slip_f);
 lds.eta_r_T=min(1, max(-1, lds.eta_r_T));
 lds.eta_f_T=min(1, max(-1, lds.eta_f_T));
 lds.mean_eff_r_T=trapz(lds.time_s,lds.P_r_load_kW.*lds.eta_r_T)./trapz(lds.time_s,lds.P_r_load_kW);
-lds.mean_eff_f_T=trapz(lds.time_s,lds.P_f_load_kW.*lds.eta_f_T)./trapz(lds.time_s,lds.P_f_load_kW)
+lds.mean_eff_f_T=trapz(lds.time_s,lds.P_f_load_kW.*lds.eta_f_T)./trapz(lds.time_s,lds.P_f_load_kW);
 %% VISUALIZE LDS
 %%%
 % vis_load_cycle(cycle, operation)  

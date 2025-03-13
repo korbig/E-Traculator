@@ -1,39 +1,66 @@
 %% Visualisation of Validation of the Longitudinal Simulation Model
 %% Load Data
+operation="ReferenceCycle_Seeding_110_kW";
+Opt_Config_CM_1G_1003
+Single_Calculation;
+vel_factor=1;
 Longitudinal_init;
+out=sim('Longitudinal_sim.slx');
+LDS_PostP; clear out
 config='Fendt 314, Sowing Field 1';
-lds.T_r_load= out.T_r_load;
-lds.s_COG_m=out.s_COG_m;
-lds.slip_f=out.slip_f;
-lds.v_COG_mIs=out.v_COG_mIs;
+% lds.T_r_load= out.T_r_load;
+% lds.s_COG_m=out.s_COG_m;
+% lds.slip_f=out.slip_f;
+% lds.v_COG_mIs=out.v_COG_mIs;
 %% Plot settings
 Corporate_design_colors;
-set(groot, 'defaultLineLineWidth', 1.5);
-set(groot, 'defaultAxesFontSize', 16);      % Font size for axes
-set(groot, 'defaultAxesFontName', 'Arial'); % Font name for axes
-set(groot, 'defaultTextFontSize', 16);      % Font size for text
-set(groot, 'defaultTextFontName', 'Arial'); % Font name for text
+set(groot, 'defaultFigureUnits', 'centimeters');
+set(groot, 'defaultFigurePosition', [2, 2, 14, 12]); % Standardgröße für alle neuen Figuren
+set(groot, 'defaultLineLineWidth', 1);
+set(groot, 'defaultAxesFontSize', 8);      % Font size for axes
+set(groot, 'defaultAxesFontName', 'Palatino'); % Font name for axes
+set(groot, 'defaultTextFontSize', 8);      % Font size for text
+set(groot, 'defaultTextFontName', 'Palatino'); % Font name for text
 lineStyles = {'--',':','-', '--', '-.'};
 col={akz_blue_light,sek_grey_dark};
 %% Validation of Wheel Torque
-figure(1);
-plot(lds.s_COG_m,lds.T_r_load, 'Color',prim_blue); hold on % lds result
-plot(s_m, T_r_sim,'Color',akz_orange) % calculated by recorded slip
-% plot(rec_cycle.distance_m,T_r_load);
-xlim([2025, 2350]);ylim([-100,8000]); legend('LDS rear wheel torque','Rear Wheel Torque (Mayr)'); %,weight split = 0.64
-xlabel('Distance [m]');ylabel('Torque [Nm]');title(config); grid on
+% figure(1);
+% plot(lds.s_COG_m,lds.T_r_load, 'Color',prim_blue); hold on % lds result
+% plot(s_m, T_r_sim,'Color',akz_orange) % calculated by recorded slip
+% % plot(rec_cycle.distance_m,T_r_load);
+% xlim([2025, 2350]);ylim([-100,8000]); legend('LDS rear wheel torque','Rear Wheel Torque (Mayr)'); %,weight split = 0.64
+% xlabel('Distance [m]');ylabel('Torque [Nm]');title(config); grid on
 %% Validation of Slip
-figure(2);
-plot(lds.s_COG_m,lds.slip_f,'Color',prim_blue); hold on% calculated slip
+fig=figure(2); %subplot(1,3,2)
+plot(lds.dist_m,lds.slip_f,'Color',prim_blue); hold on% calculated slip
+plot(lds.dist_m,lds.slip_r,'Color',akz_blue_light); hold on% calculated slip
+
+xlim([0 90]);ylim([-0.1,0.3]); 
+xlabel('Distance in m');ylabel('Slip'); grid on %title(config);
+
+Opt_Config_1G_1003
+Single_Calculation;
+vel_factor=1;
+Longitudinal_init;
+out=sim('Longitudinal_sim.slx');
+LDS_PostP; clear out
+
+plot(lds.dist_m,lds.slip_f,'Color',prim_black); hold on% calculated slip
+plot(lds.dist_m,lds.slip_r,'Color',sek_grey_middle); hold on% calculated slip
 plot(s_m, Slip,'Color',akz_orange) % recorded slip
-xlim([2025, 2350]);ylim([-0.2,0.2]); legend('LDS front slip','Recorded front slip');
-xlabel('Distance [m]');ylabel('Slip [-]');title(config); grid on
+legend('LDS CM front slip','LDS CM rear slip','LDS AN front slip','LDS AN rear slip','Recorded front slip');
 %% Validation of velocity
-figure(3);
-plot(lds.s_COG_m,lds.v_COG_mIs,'Color',prim_blue); hold on% calculated slip
-plot(s_m, v_mIs,'Color',akz_orange); % recorded slip
-xlim([2025, 2350]);ylim([0,5]); legend('LDS velocity','Recorded velocity');
-xlabel('Distance [m]');ylabel('Velocity [m/s]');title(config);grid on
+% subplot(1,3,1)
+% plot(lds.dist_m,lds.v_COG_mIs,'Color',prim_blue); hold on% calculated slip
+% plot(s_m, v_mIs,'Color',akz_orange); % recorded slip
+% xlim([0 90]);ylim([0,3]); legend('LDS velocity','Recorded velocity');
+% xlabel('Distance in m');ylabel('Velocity in m/s');grid on;% title(config);
+%% Validation of Power
+% subplot(1,3,3)
+% plot(lds.dist_m(1:100:end-3000),(lds.motor_load_r.P(1:100:end-3000)+lds.motor_load_f.P(1:100:end-3000)+PTO_Power_kW')/(1-0.137),'Color',prim_blue); hold on% calculated slip
+% plot(cycle.distance_m-cycle.distance_m(1), (cycle.PTO_power/0.95+cycle.traction_power/0.85)/(1-0.137),'Color',akz_orange); % recorded slip
+% xlim([0 90]);ylim([0 100]); legend('LDS Total Power','Recorded Engine Power');
+% xlabel('Distance in m');ylabel('Power in kW');grid on;% title(config);
 %% sensitivity mass
 % factor=[0.8, 1.2];
 % for i=1:2;
@@ -94,3 +121,4 @@ xlabel('Distance [m]');ylabel('Velocity [m/s]');title(config);grid on
 % figure(2); plot(out.s_COG_m,out.slip_f,'LineStyle', lineStyles{1},'Color',col{1},'DisplayName',['Front: 320I85R20, Rear: 420I85R30']); hold on;
 % figure(3); plot(out.s_COG_m,out.v_COG_mIs,'LineStyle', lineStyles{1},'Color',col{1},'DisplayName',['Front: 320I85R20, Rear: 420I85R30']); hold on; 
 
+% exportgraphics(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250311_validation_lds.pdf', 'ContentType', 'vector','Resolution', 300)
