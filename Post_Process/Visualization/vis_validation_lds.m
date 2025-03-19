@@ -1,6 +1,6 @@
 %% Visualisation of Validation of the Longitudinal Simulation Model
 %% Load Data
-operation="ReferenceCycle_Seeding_110_kW";
+operation="ReferenceCycle_DiscHarrow_110_kW";
 Opt_Config_CM_1G_1003
 Single_Calculation;
 vel_factor=1;

@@ -19,21 +19,22 @@ s2=scatter(nan,nan,'filled','Marker','o','MarkerEdgeColor',col{3},'MarkerFaceCol
 s3=scatter(nan,nan,'filled','Marker','o','MarkerEdgeColor',col{4},'MarkerFaceColor',col{4});
 s4=scatter(nan,nan,'filled','Marker','o','MarkerEdgeColor',akz_blue_light,'MarkerFaceColor',akz_blue_light);
 s5=scatter(nan,nan,'filled','Marker','o','MarkerEdgeColor',col{5},'MarkerFaceColor',col{5});
-velocity=[0.8, 1, 1.2];
+vel_factor=1;
 Operation=["ReferenceCycle_DiscHarrow_110_kW"];
 yyaxis left
 %2G AN
-Opt_Config_2G_1103
+Opt_Config_2G_1903
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
 out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
-eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,eta,'-','Color', col{3})
+% eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+plot(lds.dist_m,movmean(eta,10),'-','Color', col{3})
 
 yyaxis right 
-n=239166;%length(P(1,:));
+n=239097;%length(P(1,:));
 P(1,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 
 % plot(lds.dist_m,P(1,:),'--','Color', col{1})
@@ -45,8 +46,9 @@ Single_Calculation;
 Longitudinal_init;
 out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
-eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,eta,'-','Color', col{1})
+% eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+plot(lds.dist_m,movmean(eta,10),'-','Color', col{1})
 
 yyaxis right 
 P(2,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
@@ -59,31 +61,41 @@ Single_Calculation;
 Longitudinal_init;
 out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
-eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,eta,'-','Color', col{4})
+% eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+plot(lds.dist_m,movmean(eta,10),'-','Color', col{4})
 
 yyaxis right 
 P(3,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 %2g CM
 yyaxis left
-Opt_Config_CM_2G_1103
+Opt_Config_CM_2G_1903
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
 out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
-eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,eta,'-','Color', col{5})
+% eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
+plot(lds.dist_m,movmean(eta,10),'-','Color', col{5})
 
 yyaxis right 
 P(3,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 % plot(lds.dist_m,P(3,:),'--','Color', col{4})
-y_upper = max(P);  % Obergrenze
-y_lower = min(P);  % Untergrenze
+% Make patch plot
+y_patch_upper = max(P);  % Obergrenze
+y_patch_lower = min(P);  % Untergrenze
+x_patch = lds.dist_m(1:n);
+% Find indices within the xlim range
+valid_idx = (x_patch >= 1) & (x_patch <= 330);
+x_patch = x_patch(valid_idx);
+y_patch_upper = y_patch_upper(valid_idx);
+y_patch_lower = y_patch_lower(valid_idx);
 
-fill([lds.dist_m(1:n); flipud(lds.dist_m(1:n))]', [y_upper fliplr(y_lower)], [0.596 0.776 0.918],'FaceAlpha', 1, 'EdgeColor', 'none');
-hold on;
-ylabel('Total Power in kW'); ylim([0 100]);xlim([0 700]);
+h = patch([x_patch; flipud(x_patch)]', [y_patch_upper fliplr(y_patch_lower)], [0.596 0.776 0.918], ...
+    'FaceAlpha', 1, 'EdgeColor', 'none');
+hold on; 
+ylabel('Total Power in kW'); ylim([0 150]);xlim([0 330]);
 ax=gca; ax.YColor = prim_black;
 
 yyaxis left
@@ -92,8 +104,8 @@ ylabel('Efficiency ')
 ax=gca; ax.YColor = prim_black;
 box on; 
 legend([s1,s2,s3,s5,s4],'Axle Near, One Gear', 'Axle Near, Two Gear', 'Central Motor, One Gear','Central Motor, Two Gear','Range of Power', 'Location', 'southoutside')
-xlim([350 635]); ylim([0 1])
-yyaxis right
-ylim([0 150])
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250311_eff_power.pdf', 'ContentType', 'vector','Resolution', 100)
+ylim([0 1])
+
+
+% exportgraphics(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250317_eff_power.pdf', 'ContentType', 'vector','Resolution', 100)
 % print(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250305_eff_power.pdf', '-dpdf');

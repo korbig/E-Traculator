@@ -10,8 +10,8 @@ gear_step_bounds = 1:0.1: 3; % Lower and upper bounds for gear step
 % Particle Swarm Optimization
 % Define the power levels for the rear and front motors
 rear_power_levels = 50:5:150;  % Rear motor power constraints
-front_power_levels = 20:5:100; % Front motor power constraints
-central_power_levels = 50:5:180;  % Central motor power constraints
+front_power_levels = 30:5:100; % Front motor power constraints
+central_power_levels = 70:5:220;  % Central motor power constraints
 implement_width = 1.5:1:1.5;  % Implement width constraints
 
 % Adjust optimization variables and bounds based on topology
@@ -47,8 +47,8 @@ iterationBestValues = [];
 
 % Set options for the PSO solver
 options = optimoptions('particleswarm', ...
-    'SwarmSize', 300, ...           % Number of particles in the swarm
-    'MaxIterations', 10, ...       % Maximum number of iterations
+    'SwarmSize', 200, ...           % Number of particles in the swarm
+    'MaxIterations', 20, ...       % Maximum number of iterations
     'InertiaRange', [0.7, 1.1], ... % Inertia weight range
     'SocialAdjustmentWeight', 0.2, ... % Weight for social (global) influence
     'SelfAdjustmentWeight', 0.5, ...   % Weight for cognitive (local) influence
@@ -99,7 +99,7 @@ results = {timestamp, optimal_machine_type, optimal_rear_power, optimal_front_po
 filename = 'Optimization_Results.xlsx'; 
 
 sheetNames = {'Fertilize', 'Harrow', 'OneGear', ...
-    'Reference', 'WorstCase','CentralMotor'}; % Define sheets
+    'Reference','TwoGear', 'WorstCase','CentralMotor','CentralMotor_1G','CentralMotor_2G'}; % Define sheets
 
 if exist(filename, 'file') == 2
     if ismember(selectedSheetName, sheetnames(filename))
@@ -148,7 +148,7 @@ function stop = psoOutputFunction(optimValues, state)
                 end  
             end  
             % Terminate if stagnation exceeds 20 iterations  
-            if stagnationCount >= 20  
+            if stagnationCount >= 10  
                 stop = true;  
             end  
         case 'done'  

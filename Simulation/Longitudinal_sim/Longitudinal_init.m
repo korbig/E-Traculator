@@ -5,6 +5,7 @@ start_sim=0; % Simulate Simulink
 PostP=0; % Post Process 
 step_size=0.001; % Simulation step size
 motor_design=1; %0 for CM, 1 for AN
+v_max_gear1_kmIh=15;% shifting in 2. gear over 15 km/h
 topo_sim=2;
 Imp.m_kg=0;
 Imp.transport=0;
@@ -69,6 +70,7 @@ tractor_config;
 %% Load cycle
 s_m=cycle.distance_m([true; abs(diff(cycle.distance_m)) > 0.01]);
 s_m=s_m-s_m(1);
+F_RearDraft_N=smooth((F_RearDraft_N+4200)*1.82); % scale rear draft accordingly
 F_RearDraft_N(F_RearDraft_N>0)=0;
 Status=cycle.rear_hitch_working_numeric([true; abs(diff(cycle.distance_m)) > 0.01]);
 v_mIs=cycle.speed_over_ground_kmh([true; abs(diff(cycle.distance_m)) > 0.01])/3.6;%*vel_factor;%*vel_factor;

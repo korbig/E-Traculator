@@ -16,21 +16,21 @@ s1=scatter(nan,nan,50,'filled','Marker','diamond','MarkerEdgeColor',col{2},'Mark
 s2=scatter(nan,nan,50,'filled','Marker','diamond','MarkerEdgeColor',col{3},'MarkerFaceColor',col{3});
 s3=scatter(nan,nan,50,'filled','Marker','diamond','MarkerEdgeColor',col{4},'MarkerFaceColor',col{4});
 s4=scatter(nan,nan,50,'filled','Marker','diamond','MarkerEdgeColor',sek_grey_middle,'MarkerFaceColor',sek_grey_middle);
-s5=scatter(nan,nan,50,'Marker','*','MarkerEdgeColor',col{4});
+s5=scatter(nan,nan,50,'Marker','o','MarkerEdgeColor',col{4});
 
 %opt_goal=["Reference","One Gear","Central Motor"];
 %% Data
-motor_r=[90 80];
-motor_f=[70 60];
+motor_r=[90 75];
+motor_f=[70 65];
 motor_c=[175, 155];
-gear=[1.6 1.5];
+gear=[1.6 1.4];
 pto_power=80;
 %% Plotting
 yyaxis right      % Rechte y-Achse aktivieren
-scatter([3 5],gear,100,'filled','Marker','*','MarkerEdgeColor',col{1},'MarkerFaceColor',col{1})
-ax=gca; ax.YColor = col{1};
+scatter([3 5],gear,100,'Marker','o','MarkerEdgeColor',col{1})
+ax=gca; ax.YColor = col{4};
 ylabel('Gear step') 
-xlim([1 6]); ylim([0 2])
+xlim([1 6]); ylim([1 2]); yticks([1 1.25 1.5 1.75 2])
 
 yyaxis left  
 scatter([2 3],motor_r,100,'filled','Marker','diamond','MarkerEdgeColor',col{2},'MarkerFaceColor',col{2})
@@ -42,5 +42,5 @@ xticks([1 2 3 4 5 6]); xticklabels({' ','Axle Near, One Gear', 'Axle Near, Two G
 grid on; box on; ylabel("Power in kW");ylim([0 200])
 legend([s1,s2,s3,s5],"Rear Motor","Front Motor","Central Motor","Gear step", 'Location', 'southoutside')
 % set(gcf, 'Units', 'centimeters', 'Position', [0, 0, 9, 6]);
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250312_Opt_Config.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250317_Opt_Config.pdf', 'ContentType', 'vector','Resolution', 300)
 % print(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250305_Opt_Config.svg', '-dsvg');
