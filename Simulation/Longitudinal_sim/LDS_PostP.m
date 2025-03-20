@@ -28,8 +28,8 @@ lds.slip_f=out.slip_f(1:filter:end);
 lds.kappa_f=out.kappa_f(1:filter:end);
 lds.rho_f=out.rho_f(1:filter:end);
 % Resistance Forces
-lds.sum_F_res_N=out.sum_F_res_N(1:filter:end);
-lds.sum_F_res_N(lds.sum_F_res_N<1)=1;
+lds.sum_F_res_N=movmean(out.sum_F_res_N(1:filter:end),10);
+lds.sum_F_res_N(lds.sum_F_res_N<1000)=0;
 %% From static simulation
 PTO_Power_kW=cycle.PTO_power;%*imp_factor;%*vel_factor;
 PTO_Power_kW(isnan(PTO_Power_kW))=0;

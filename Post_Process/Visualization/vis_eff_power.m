@@ -31,7 +31,7 @@ out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
 % eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
 eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,movmean(eta,10),'-','Color', col{3})
+plot(lds.dist_m,movmean(eta,1000),'-','Color', col{3}) %movmean(eta,1000)
 
 yyaxis right 
 n=239097;%length(P(1,:));
@@ -48,7 +48,7 @@ out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
 % eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
 eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,movmean(eta,10),'-','Color', col{1})
+plot(lds.dist_m,movmean(eta,1000),'-','Color', col{1})
 
 yyaxis right 
 P(2,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
@@ -63,7 +63,7 @@ out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
 % eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
 eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,movmean(eta,10),'-','Color', col{4})
+plot(lds.dist_m,movmean(eta,1000),'-','Color', col{4})
 
 yyaxis right 
 P(3,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
@@ -77,7 +77,7 @@ out=sim('Longitudinal_sim.slx');
 LDS_PostP; clear out
 % eta=(lds.P_r_load_kW*2+lds.P_f_load_kW*2)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
 eta=(lds.sum_F_res_N.*lds.v_COG_mIs./1000)./(lds.motor_load_r.P(:)+lds.motor_load_f.P(:));
-plot(lds.dist_m,movmean(eta,10),'-','Color', col{5})
+plot(lds.dist_m,movmean(eta,1000),'-','Color', col{5})
 
 yyaxis right 
 P(3,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
@@ -87,7 +87,7 @@ y_patch_upper = max(P);  % Obergrenze
 y_patch_lower = min(P);  % Untergrenze
 x_patch = lds.dist_m(1:n);
 % Find indices within the xlim range
-valid_idx = (x_patch >= 1) & (x_patch <= 330);
+valid_idx = (x_patch >= 0) & (x_patch <= 620);
 x_patch = x_patch(valid_idx);
 y_patch_upper = y_patch_upper(valid_idx);
 y_patch_lower = y_patch_lower(valid_idx);
@@ -95,7 +95,7 @@ y_patch_lower = y_patch_lower(valid_idx);
 h = patch([x_patch; flipud(x_patch)]', [y_patch_upper fliplr(y_patch_lower)], [0.596 0.776 0.918], ...
     'FaceAlpha', 1, 'EdgeColor', 'none');
 hold on; 
-ylabel('Total Power in kW'); ylim([0 150]);xlim([0 330]);
+ylabel('Total Power in kW'); ylim([0 150]);xlim([0 620]);
 ax=gca; ax.YColor = prim_black;
 
 yyaxis left

@@ -96,7 +96,7 @@ timestamp = datestr(now, 'yyyy-mm-dd HH:MM:SS'); % current time stamp
 results = {timestamp, optimal_machine_type, optimal_rear_power, optimal_front_power, ...
     optimal_number_of_gears, optimal_gear_step, optimal_implement_width, fval,options.SwarmSize,options.MaxIterations}; % results as cell
 
-filename = 'Optimization_Results.xlsx'; 
+filename = 'H:\Masterarbeit\2102\Optimization_Results.xlsx'; 
 
 sheetNames = {'Fertilize', 'Harrow', 'OneGear', ...
     'Reference','TwoGear', 'WorstCase','CentralMotor','CentralMotor_1G','CentralMotor_2G'}; % Define sheets

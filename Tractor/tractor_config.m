@@ -7,10 +7,17 @@ VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; % Fendt 211 (https://api.fendt.com/
 VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
 VEH.multi_pass_factor = 2320/4060 * 1.312/1.742; % measured weight distribution of Fendt 314;: mf/mr *df/dr
 VEH.lead_fw=1.0369; % Matteti
+
+VEH.WB_m= 2.42; % Wheelbase
+VEH.x_COG_HA_m = (1-split_r_f)*VEH.WB_m; % Distance COG to RA
+VEH.h_COG_m = 0.5;
+
 v_max = 50;
+v_max_gear1_kmIh=15;% shifting in 2. gear over 15 km/h
 %% Evironment
 rho_air=1.225; % air density
 cw_A= 2*0.9; % Lagnelöv
+g=9.81;
 %% Soil
 if ~exist('CI_f', 'var')
     CI_f = 450; % if not defined outside script, set to seeding value

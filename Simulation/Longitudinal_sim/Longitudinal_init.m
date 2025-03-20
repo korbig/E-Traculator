@@ -5,7 +5,6 @@ start_sim=0; % Simulate Simulink
 PostP=0; % Post Process 
 step_size=0.001; % Simulation step size
 motor_design=1; %0 for CM, 1 for AN
-v_max_gear1_kmIh=15;% shifting in 2. gear over 15 km/h
 topo_sim=2;
 Imp.m_kg=0;
 Imp.transport=0;
@@ -65,9 +64,6 @@ if operation=="ReferenceCycle_Transport_110_kW"
   Imp.Cr=0.1;
   Imp.b=0;
 end
-%% Load Tractor 
-tractor_config;
-%% Load cycle
 s_m=cycle.distance_m([true; abs(diff(cycle.distance_m)) > 0.01]);
 s_m=s_m-s_m(1);
 F_RearDraft_N=smooth((F_RearDraft_N+4200)*1.82); % scale rear draft accordingly
@@ -81,11 +77,8 @@ alpha= [0;atan(smooth(diff(h_m)) ./ smooth(diff(s_m)))]; % gradient
 Slip= slip(smooth(v_wheel_mIs),smooth(v_mIs)); %slip front rear: ./VEH.lead_fw
 n_r_sim=n_r_load([true; abs(diff(cycle.distance_m)) > 0.01]);
 T_r_sim=T_r_load([true; abs(diff(cycle.distance_m)) > 0.01]);
-
-% [k, rho] = tire_model(VEH.Fwr_kN, Slip, Tire_r);
-% T_Driving_Nm = cos(alpha) * VEH.Fwr_kN*1000 *tire_diam_r/2 .* (k + rho);
-%T_r_sim=T_Driving_Nm;
-
+%% Load Tractor 
+tractor_config;
 %% Simulation of System
 if start_sim==1
     out=sim(Longitudinal_sim);
