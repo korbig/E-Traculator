@@ -31,7 +31,7 @@ timestep = 0.1; % Time step of recorded data in seconds (0.1s for ftm data, 1s f
 % mot_pwr_central = 110; % Central motor power in kW
 % n_i = 1; % Number of gears
 % phi = 2.29; % Gear step
-% Opt_Config_CM_1G_1003; % Optimized Config
+% Opt_Config_1G_2103; % Optimized Config
 % PTO topology
 mot_pwr_PTO = 80;
 

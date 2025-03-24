@@ -1,6 +1,6 @@
 %% Calcultate Energy and Efficiencies from different Variants. 
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
-Config=["Opt_Config_1G_1003","Opt_Config_2G_1103","Opt_Config_CM_1G_1003","Opt_Config_CM_2G_1103"];
+Config=["Opt_Config_1G_2003","Opt_Config_2G_2003","Opt_Config_CM_1G_2003","Opt_Config_CM_2G_2003"];
 filter=10000; % Filter Results 
 %Init Variables
 eta=zeros(length(Config),1);

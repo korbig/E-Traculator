@@ -20,10 +20,10 @@ s5=scatter(nan,nan,50,'Marker','o','MarkerEdgeColor',col{4});
 
 %opt_goal=["Reference","One Gear","Central Motor"];
 %% Data
-motor_r=[90 75];
-motor_f=[70 65];
+motor_r=[100 80];
+motor_f=[60 65];
 motor_c=[175, 155];
-gear=[1.6 1.4];
+gear=[1.7 1.5];
 pto_power=80;
 %% Plotting
 yyaxis right      % Rechte y-Achse aktivieren

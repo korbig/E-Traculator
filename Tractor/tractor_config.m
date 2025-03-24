@@ -6,7 +6,7 @@ VEH.m_kg=6380;%4280;%7500;%
 VEH.Fwr_kN=split_r_f*0.5*VEH.m_kg*9.81/1000; % Fendt 211 (https://api.fendt.com/techdata/AU/en/1152980/Fendt-200-Vario) Leergewicht
 VEH.Fwf_kN=(1-split_r_f)*0.5*VEH.m_kg*9.81/1000;
 VEH.multi_pass_factor = 2320/4060 * 1.312/1.742; % measured weight distribution of Fendt 314;: mf/mr *df/dr
-VEH.lead_fw=1.0369; % Matteti
+VEH.lead_fw=1.02;%1.0369; % Matteti
 
 VEH.WB_m= 2.42; % Wheelbase
 VEH.x_COG_HA_m = (1-split_r_f)*VEH.WB_m; % Distance COG to RA

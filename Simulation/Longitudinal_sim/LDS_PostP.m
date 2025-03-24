@@ -16,7 +16,7 @@ lds.dist_m=out.s_COG_m;
 lds.motor_load_f.T(1,:)=out.mot_load_f_T_Nm(1:filter:end);
 lds.motor_load_f.T(lds.motor_load_f.T<0)=0;
 lds.motor_load_f.n(1,:)=out.mot_load_f_n_1Imin(1:filter:end);
-lds.T_f_load= out.T_f_load(1:filter:end);%/FD_r.i;
+lds.T_f_load=out.T_f_load(1:filter:end);
 lds.T_f_load(lds.T_f_load<0)=0;
 lds.n_f_load=out.n_f_load(1:filter:end);
 
@@ -51,7 +51,7 @@ if out.stop_r(end) == 1 %|| stop_r == 1 || stop_f == 1
 end
 if topo==1
     lds.T_f_load=out.T_f_CM_load(1:filter:end);
-    lds.kappa_f= (lds.T_f_load / (tire_diam_f/2)) / (VEH.Fwf_kN*1000);
+    %lds.kappa_f= (lds.T_f_load / (tire_diam_f/2)) / (VEH.Fwf_kN*1000);
 end
 Prod_kwHIha=integral_E(end)/Area_ha ; 
 Timeliness_hIha=(lds.time_s(end)/3600)/Area_ha;  
@@ -59,7 +59,7 @@ Timeliness_hIha=(lds.time_s(end)/3600)/Area_ha;
 lds.P_f_load_kW=lds.T_f_load.* lds.n_f_load*2*pi/(60*1000);
 lds.P_r_load_kW=lds.T_r_load.* lds.n_r_load*2*pi/(60*1000);
 if topo ==1; 
-    lds.P_f_load_kW=lds.P_r_load_kW * (1-split_r_f)/split_r_f;
+    % lds.P_f_load_kW=lds.P_r_load_kW * (1-split_r_f)/split_r_f;
 end
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600;
 lds.eta_drivetrain=lds.E_wheels_kWh/E_motor_trac_kWh;

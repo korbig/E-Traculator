@@ -23,7 +23,7 @@ vel_factor=1;
 Operation=["ReferenceCycle_DiscHarrow_110_kW"];
 yyaxis left
 %2G AN
-Opt_Config_2G_1903
+Opt_Config_2G_2003
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
@@ -40,7 +40,7 @@ P(1,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 % plot(lds.dist_m,P(1,:),'--','Color', col{1})
 %1g AN
 yyaxis left
-Opt_Config_1G_1003
+Opt_Config_1G_2003
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
@@ -55,7 +55,7 @@ P(2,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 % plot(lds.dist_m,P(2,:),'--','Color', col{3})
 %1g CM
 yyaxis left
-Opt_Config_CM_1G_1003
+Opt_Config_CM_1G_2003
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
@@ -69,7 +69,7 @@ yyaxis right
 P(3,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 %2g CM
 yyaxis left
-Opt_Config_CM_2G_1903
+Opt_Config_CM_2G_2003
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
