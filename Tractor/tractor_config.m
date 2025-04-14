@@ -31,3 +31,11 @@ tire_diam_r=Tire_r(2);
 tire_diam_f=Tire_f(2);
 VEH.Inertia_f=0.5*(tire_diam_f/2)^2*(120+65); % Cylinder intertia formular
 VEH.Inertia_r=0.5*(tire_diam_r/2)^2*(120+65);
+
+%% Fendt E100
+VEH.e100.active=0;
+VEH.e100.eta=0; % 0 if not active
+if VEH.e100.active==1
+    VEH.e100.eta=0.665; % assume constant 
+end
+    

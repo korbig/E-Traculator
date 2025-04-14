@@ -143,6 +143,7 @@ scatter(7.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
 Opt_Config_2G_2103
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
+throttle=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
     t=zeros(length(Operation),1);
@@ -163,8 +164,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(1.9, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'none');
 % errorbar(1.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -194,8 +197,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(1.7, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(1.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -224,8 +229,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(2.1, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'none');
 % errorbar(2.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -254,8 +261,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(2.3, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'none');
 % errorbar(2.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -288,8 +297,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(2.9, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'none');
 % errorbar(2.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -319,8 +330,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(2.7, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(2.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -349,8 +362,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(3.1, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'none');
 % errorbar(3.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -379,8 +394,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(3.3, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'none');
 % errorbar(3.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -412,8 +429,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(3.9, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'none');
 % errorbar(3.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -443,8 +462,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(3.7, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(3.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -473,8 +494,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(4.1, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'none');
 % errorbar(4.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -503,8 +526,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(4.3, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'none');
 % errorbar(4.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -536,8 +561,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(4.9, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'none');
 % errorbar(4.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -567,8 +594,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(4.7, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(4.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -597,8 +626,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(5.1, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'none');
 % errorbar(5.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -627,8 +658,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(5.3, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'none');
 % errorbar(5.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -660,8 +693,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(5.9, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'none');
 % errorbar(5.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -691,8 +726,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(5.7, Runtime(2), Runtime(3), Runtime(1), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(5.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
@@ -721,8 +758,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(6.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'o');
 plot(6.1*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{4},'LineWidth', 3)
@@ -749,8 +788,10 @@ for k=1:length(velocity)
     A_100(k)=Bat_size_kWh/Prod;
     Runtime(k)=Bat_size_kWh/(sum(E)/(sum(t)/3600));
     E
+    throttle(k)=mean(lds.throttle(lds.throttle>0));
 end
 disp(A_100)
+throttle
 % errorbar(6.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'o');
 plot(6.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{5},'LineWidth', 3)
@@ -768,4 +809,4 @@ set(gca, 'YScale', 'log'); yticks([1 2 3 4 5 6 7 8 9 10 12])
 xticks([1 2 3 4 5 6 7 8]); xticklabels({' ','Mowing', 'Seeding', 'Disc Harrow', 'Fertilize','Transport','Reference Cycle',' '});
 legend([s1,s2,s3,s4],'Axle Near, One Gear', 'Axle Near, Two Gear', 'Central Motor, One Gear', 'Central Motor, Two Gear','Location', 'southoutside')
 % print(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250305_Battery_Runtime.svg', '-dsvg');
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250317_Battery_Runtime.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250325_Battery_Runtime.pdf', 'ContentType', 'vector','Resolution', 300)

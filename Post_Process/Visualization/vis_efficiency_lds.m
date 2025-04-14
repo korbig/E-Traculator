@@ -32,7 +32,7 @@ grid on; ylabel("Total Drivetrain Efficiency \eta [-]"); title('Efficiency Desig
 
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_WC_2402; %Optimized on Transport Cycle 
+    Opt_Config_1G_2103; %Optimized on Transport Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -41,7 +41,7 @@ for i=1:length(Operation)
 end    
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_1G_2602; %Optimized on Seeding Cycle 
+    Opt_Config_2G_2103; %Optimized on Seeding Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -50,7 +50,7 @@ for i=1:length(Operation)
 end
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_CM_0303; %Optimized on Seeding Cycle 
+    Opt_Config_CM_1G_2003; %Optimized on Seeding Cycle 
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');

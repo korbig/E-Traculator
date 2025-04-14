@@ -4,9 +4,11 @@ filter=1;
 lds.T_r_load= out.T_r_load(1:filter:end);%/FD_r.i;
 lds.T_r_load(lds.T_r_load<0)=0;
 lds.n_r_load=out.n_r_load(1:filter:end);
+lds.throttle=out.throttle(1:filter:end);
 lds.motor_load_r.T(1,:)=out.mot_load_r_T_Nm(1:filter:end);
 lds.motor_load_r.T(lds.motor_load_r.T<0)=0;
 lds.motor_load_r.n(1,:)=out.mot_load_r_n_1Imin(1:filter:end);
+lds.mot_load_r_eff=out.mot_load_r_eff(1:filter:end);
 lds.v_COG_mIs=out.v_COG_mIs(1:filter:end);
 lds.gear_r=squeeze(out.gear_r(1:filter:end));
 lds.time_s=out.time_s(1:filter:end);
@@ -16,6 +18,7 @@ lds.dist_m=out.s_COG_m;
 lds.motor_load_f.T(1,:)=out.mot_load_f_T_Nm(1:filter:end);
 lds.motor_load_f.T(lds.motor_load_f.T<0)=0;
 lds.motor_load_f.n(1,:)=out.mot_load_f_n_1Imin(1:filter:end);
+lds.mot_load_f_eff=out.mot_load_f_eff(1:filter:end);
 lds.T_f_load=out.T_f_load(1:filter:end);
 lds.T_f_load(lds.T_f_load<0)=0;
 lds.n_f_load=out.n_f_load(1:filter:end);
@@ -29,8 +32,8 @@ lds.kappa_f=out.kappa_f(1:filter:end);
 lds.rho_f=out.rho_f(1:filter:end);
 % Resistance Forces
 lds.sum_F_res_N=movmean(out.sum_F_res_N(1:filter:end),10);
-lds.sum_F_res_N(lds.sum_F_res_N<1000)=0;
-%% From static simulation
+% lds.sum_F_res_N(lds.sum_F_res_N<1000)=0;
+%% PTO from static simulation
 PTO_Power_kW=cycle.PTO_power;%*imp_factor;%*vel_factor;
 PTO_Power_kW(isnan(PTO_Power_kW))=0;
 PTO_Energy_kWh=sum(PTO_Power_kW(1:1/timestep:end))/3600;
@@ -63,6 +66,7 @@ if topo ==1;
 end
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600;
 lds.eta_drivetrain=lds.E_wheels_kWh/E_motor_trac_kWh;
+lds.eta_DT=trapz(lds.time_s, lds.motor_load_f.P(:).*lds.mot_load_f_eff+lds.motor_load_r.P(:).*lds.mot_load_r_eff)/trapz(lds.time_s, lds.motor_load_f.P(:)+lds.motor_load_r.P(:));
 %% Calculate Tractive Efficiency
 lds.eta_r_T=lds.kappa_r./(lds.kappa_r+lds.rho_r).*(1-lds.slip_r);
 lds.eta_f_T=lds.kappa_f./(lds.kappa_f+lds.rho_f).*(1-lds.slip_f);

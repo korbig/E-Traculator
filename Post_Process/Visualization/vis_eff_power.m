@@ -23,7 +23,7 @@ vel_factor=1;
 Operation=["ReferenceCycle_DiscHarrow_110_kW"];
 yyaxis left
 %2G AN
-Opt_Config_2G_2003
+Opt_Config_2G_2103
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
@@ -40,7 +40,7 @@ P(1,:)=(lds.motor_load_r.P(1:n)+lds.motor_load_f.P(1:n))';
 % plot(lds.dist_m,P(1,:),'--','Color', col{1})
 %1g AN
 yyaxis left
-Opt_Config_1G_2003
+Opt_Config_1G_2103
 operation=Operation(1);
 Single_Calculation;
 Longitudinal_init;
@@ -87,7 +87,7 @@ y_patch_upper = max(P);  % Obergrenze
 y_patch_lower = min(P);  % Untergrenze
 x_patch = lds.dist_m(1:n);
 % Find indices within the xlim range
-valid_idx = (x_patch >= 0) & (x_patch <= 620);
+valid_idx = (x_patch >= 350) & (x_patch <= 600);
 x_patch = x_patch(valid_idx);
 y_patch_upper = y_patch_upper(valid_idx);
 y_patch_lower = y_patch_lower(valid_idx);
