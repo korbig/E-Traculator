@@ -16,7 +16,7 @@ v_max = 50;
 v_max_gear1_kmIh=15;% shifting in 2. gear over 15 km/h
 %% Evironment
 rho_air=1.225; % air density
-cw_A= 2*0.9; % Lagnelöv
+cw_A= 5.6*0.9; % Lagnelöv
 g=9.81;
 %% Soil
 if ~exist('CI_f', 'var')
@@ -29,8 +29,8 @@ CI_r=CI_f*(1+1.8*exp(-0.11*Tire_f(6))); % Multi Pass Brixius
 Tire_r=VF650I60R38(CI_r);
 tire_diam_r=Tire_r(2);
 tire_diam_f=Tire_f(2);
-VEH.Inertia_f=0.5*(tire_diam_f/2)^2*(120+65); % Cylinder intertia formular
-VEH.Inertia_r=0.5*(tire_diam_r/2)^2*(120+65);
+VEH.Inertia_f=19.4;% Zhao 2022 %0.5*(tire_diam_f/2)^2*(120+65); % Cylinder intertia formular
+VEH.Inertia_r=27.0;% Zhao 2022 %0.5*(tire_diam_r/2)^2*(120+65);
 
 %% Fendt E100
 VEH.e100.active=0;
