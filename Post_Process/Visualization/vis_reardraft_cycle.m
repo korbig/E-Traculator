@@ -83,4 +83,4 @@ grid on; box on
 xlim([0 50]);
 ylim([0 40]);
 
-exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250411_RearDraft.pdf', 'ContentType', 'vector','Resolution', 300)
+%exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250411_RearDraft.pdf', 'ContentType', 'vector','Resolution', 300)

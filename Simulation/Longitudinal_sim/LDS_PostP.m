@@ -31,8 +31,13 @@ lds.slip_f=out.slip_f(1:filter:end);
 lds.kappa_f=out.kappa_f(1:filter:end);
 lds.rho_f=out.rho_f(1:filter:end);
 % Resistance Forces
+lds.F_air_N=out.F_air_N(1:filter:end);
+lds.F_roll_N=out.F_roll_N(1:filter:end);
+lds.F_RearDraft_N=out.F_RearDraft_N(1:filter:end);
 lds.sum_F_res_N=movmean(out.sum_F_res_N(1:filter:end),10);
-% lds.sum_F_res_N(lds.sum_F_res_N<1000)=0;
+lds.F_work_N=out.F_work_N(1:filter:end);
+lds.F_work_N(lds.F_work_N<0)=0;
+% lds.sum_F_res_N(lds.sum_F_res_N<1000)=0; 
 %% PTO from static simulation
 PTO_Power_kW=cycle.PTO_power;%*imp_factor;%*vel_factor;
 PTO_Power_kW(isnan(PTO_Power_kW))=0;
@@ -74,8 +79,10 @@ lds.eta_r_T=min(1, max(-1, lds.eta_r_T));
 lds.eta_f_T=min(1, max(-1, lds.eta_f_T));
 lds.mean_eff_r_T=trapz(lds.time_s,lds.P_r_load_kW.*lds.eta_r_T)./trapz(lds.time_s,lds.P_r_load_kW);
 lds.mean_eff_f_T=trapz(lds.time_s,lds.P_f_load_kW.*lds.eta_f_T)./trapz(lds.time_s,lds.P_f_load_kW);
+lds.eta_TE=(trapz(lds.time_s,lds.F_work_N.*lds.v_COG_mIs/1000)./3600)./(trapz(lds.time_s, lds.motor_load_f.P(:).*lds.mot_load_f_eff+lds.motor_load_r.P(:).*lds.mot_load_r_eff)./3600);
 %% Calculate Total Efficiency
-lds.eta_total= (trapz(lds.time_s,lds.sum_F_res_N.*lds.v_COG_mIs/1000)./3600)/E_motor_trac_kWh;
+lds.eta_res= (trapz(lds.time_s,lds.sum_F_res_N.*lds.v_COG_mIs/1000)./3600)/E_motor_trac_kWh;
+lds.eta_total= (trapz(lds.time_s,lds.F_work_N.*lds.v_COG_mIs/1000)./3600)/E_motor_trac_kWh;
 %% VISUALIZE LDS
 %%%
 % vis_load_cycle(cycle, operation)  

@@ -29,8 +29,8 @@ CI_r=CI_f*(1+1.8*exp(-0.11*Tire_f(6))); % Multi Pass Brixius
 Tire_r=VF650I60R38(CI_r);
 tire_diam_r=Tire_r(2);
 tire_diam_f=Tire_f(2);
-VEH.Inertia_f=19.4;% Zhao 2022 %0.5*(tire_diam_f/2)^2*(120+65); % Cylinder intertia formular
-VEH.Inertia_r=27.0;% Zhao 2022 %0.5*(tire_diam_r/2)^2*(120+65);
+VEH.Inertia_f=0.5*(tire_diam_f/2)^2*(106+65); % Cylinder intertia formular weight: https://www.heuver.de/webshop/product/b54065024midmul00/540-65r24-michelin-multibib-140d-tl
+VEH.Inertia_r=0.5*(tire_diam_r/2)^2*(201+65); % weight: https://www.heuver.de/webshop/product/b65060038midxeo00/vf-650-60r38-michelin-xeobib-155d-tl
 
 %% Fendt E100
 VEH.e100.active=0;

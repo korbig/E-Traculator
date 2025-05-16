@@ -16,7 +16,7 @@ addpath(genpath(currentScriptPath));
 % operation = cyc(i);
 % [cycle] = load_cycle(operation);
 % % directly load the other cycles, example: load("ReferenceCycle.mat")
-% operation="ReferenceCycle_Transport_110_kW";
+% operation="ReferenceCycle_Fertilizing_110_kW";
 load(operation) 
 
 %% Tractor configuration

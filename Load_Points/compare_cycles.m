@@ -1,12 +1,12 @@
 % This script compares the load points of the analyzed cycles
 
 % List of struct names
-DiscHarrow = load('Load_Points\Disc_Harrow_ftm.mat').cycle;
-Fertilizing = load('Load_Points\Fertilizer_ftm.mat').cycle;
-Seeder = load('Load_Points\Seeder_ftm.mat').cycle;
-Mower = load('Load_Points\Mower_ftm.mat').cycle;
-Transport = load('Load_Points\Transport_ftm.mat').cycle;
-ReferenceCycle = load('Load_Points\ReferenceCycle.mat').cycle;
+DiscHarrow = load('Load_Points/Disc_Harrow_ftm.mat').cycle;
+Fertilizing = load('Load_Points/Fertilizer_ftm.mat').cycle;
+Seeder = load('Load_Points/Seeder_ftm.mat').cycle;
+Mower = load('Load_Points/Mower_ftm.mat').cycle;
+Transport = load('Load_Points/Transport_ftm.mat').cycle;
+ReferenceCycle = load('Load_Points/ReferenceCycle.mat').cycle;
 
 cycleNames = {'DiscHarrow', 'Fertilizing', 'Seeder', 'Mower', 'Transport', 'ReferenceCycle'};
 

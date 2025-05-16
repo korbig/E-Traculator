@@ -67,7 +67,7 @@ for i=1:length(Operation)
     % f = force(idx_start:idx_end);
     % data = [v(:), f(:)];
     operation=Operation(i);
-    Opt_Config_2G_2103
+    Opt_Config_2G_1604
     Single_Calculation;
     vel_factor=1;
     Longitudinal_init;
@@ -102,4 +102,4 @@ grid on; box on
 xlim([0 50]);
 ylim([0 40]);
 
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250414_RearDraft.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250507_RearDraft.pdf', 'ContentType', 'vector','Resolution', 300)

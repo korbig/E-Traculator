@@ -28,16 +28,18 @@ data = readtable('10-54-hitch-mitte_ackerschiene.csv', 'HeaderLines', 5, 'Delimi
 time_main = seconds(datetime(data{:,1}, 'InputFormat', 'dd.MM.yyyy HH:mm:ss.SSSSS') - datetime(data{1,1}, 'InputFormat', 'dd.MM.yyyy HH:mm:ss.SSSSS'))-offset_s;
 Dose_Draft_kN=data{:,2}*g;
 %% Resample and add Offsets
-Fendt_Draft_kN = interp1(Fendt.RHS__RearDraft(:,1), Fendt.RHS__RearDraft(:,2), time_main, 'linear', 'extrap')./1000+Fendt_offset_kN; %Resample Fendt and add offset
+Fendt_Draft_kN = interp1(Fendt.RHS__RearDraft(:,1), Fendt.RHS__RearDraft(:,2), time_main, 'linear', 'extrap')./1000; %Resample Fendt and add offset
 v_WB_mIs= interp1(Fendt.WheelBasedVehicleSp(:,1), Fendt.WheelBasedVehicleSp(:,2), time_main, 'linear', 'extrap')./3.6;
 v_GB_mIs= interp1(Fendt.GroundBasedMachineS(:,1), Fendt.GroundBasedMachineS(:,2), time_main, 'linear', 'extrap');
 %% Draft Forces
 figure()
-plot(time_main,Fendt_Draft_kN*factor_RD); hold on
-plot(time_main,Dose_Draft_kN)
-xlim([0 inf]) 
+plot(time_main,Fendt_Draft_kN,'Color', akz_blue_light);hold on
+plot(time_main,(Fendt_Draft_kN+Fendt_offset_kN)*factor_RD,'Color', prim_blue); 
+plot(time_main,Dose_Draft_kN,'Color', akz_orange)
+xlim([0 inf]); box on; grid on; 
 xlabel('Time in s'); ylabel('Rear Draft in kN')
-legend('Traktor Zugkraft','Messdose Zugkraft'); hold off
+legend('Traktor rear draft','Tractor rear draft with offset','Load cell rear draft'); hold off
+exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250509_RearDraft_skaling.pdf', 'ContentType', 'vector','Resolution', 300)
 %% Slip Plots
 sl = (v_WB_mIs - v_GB_mIs) ./ v_WB_mIs;
 s = sl((isinf(sl) | isnan(sl) | sl < 0) == 0); % Filter 
@@ -59,11 +61,13 @@ plot(s_sort,kf,'Color',akz_orange,'DisplayName','Zoz & Grisso, CI=900')
 CI_r=CI_f*(1+1.8*exp(-0.11*Tire_f(6))); % Multi Pass Brixius
 Tire_r=VF650I60R38(CI_r);
 [kr, rhor] = tire_model(VEH.Fwr_kN, s_sort, Tire_r);
-plot(s_sort,kr,'Color',akz_green,'DisplayName','Zoz & Grisso rear, CI=900')
-xlabel('Slip');
-ylabel('$\kappa$', 'Interpreter', 'latex');
-title('Net Traction Coefficient');
-% xlim([0 0.5]); ylim([0 0.7])
+% plot(s_sort,kr,'Color',akz_green,'DisplayName','Zoz & Grisso rear, CI=900')
+xlabel('Slip'); box on;
+ylabel('Net traction coefficient \kappa');
+% title('Net Traction Coefficient');
+% xlim([0 0.5]); 
+ylim([0 1])
 legend('Location', 'southeast');
 grid on;hold off;
 
+exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250509_kappa_val.pdf', 'ContentType', 'vector','Resolution', 300)

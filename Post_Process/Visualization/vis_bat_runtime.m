@@ -15,13 +15,13 @@ markers = {'*', 'd','o', 's', 'x'};
 figure(1); hold on; 
 %% Plot
 velocity=[0.8, 1, 1.2];
-Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW"];%,"ReferenceCycle_Transport_110_kW"];
+Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
 Bat_size_kWh=100;
 %% Reference Cycle
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
-for k=1:length(velocity)
+for k=2:2%1:length(velocity)
     E=zeros(length(Operation),1);
     t=zeros(length(Operation),1);
     A=zeros(length(Operation),1);
@@ -45,13 +45,13 @@ end
 disp(A_100)
 % errorbar(6.9, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{3}, 'Marker', 'o');
-plot(6.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{3},'LineWidth', 3)
+% plot(6.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{3},'LineWidth', 3)
 scatter(6.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
-for k=1:length(velocity)
+for k=2:2%1:length(velocity)
     E=zeros(length(Operation),1);
     t=zeros(length(Operation),1);
     A=zeros(length(Operation),1);
@@ -76,13 +76,13 @@ disp(A_100)
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'none');
 % errorbar(6.7, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{1}, 'Marker', 'o');
-plot(6.7*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{1},'LineWidth', 3)
+% plot(6.7*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{1},'LineWidth', 3)
 scatter(6.7,Runtime(2),'Marker','o','MarkerEdgeColor',col{1})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
 Opt_Config_CM_1G_2003
 Runtime=zeros(length(velocity),1);
-for k=1:length(velocity)
+for k=2:2%1:length(velocity)
     E=zeros(length(Operation),1);
     t=zeros(length(Operation),1);
     for i=1:length(Operation)
@@ -106,13 +106,13 @@ disp(A_100)
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'none');
 % errorbar(7.1, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{4}, 'Marker', 'o');
-plot(7.1*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{4},'LineWidth', 3)
+% plot(7.1*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{4},'LineWidth', 3)
 scatter(7.1,Runtime(2),'Marker','o','MarkerEdgeColor',col{4})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
 Opt_Config_CM_2G_2003
 Runtime=zeros(length(velocity),1);
-for k=1:length(velocity)
+for k=2:2%1:length(velocity)
     E=zeros(length(Operation),1);
     t=zeros(length(Operation),1);
     for i=1:length(Operation)
@@ -136,11 +136,11 @@ disp(A_100)
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'none');
 % errorbar(7.3, Runtime(2), Runtime(2)-Runtime(3), Runtime(1)-Runtime(2), 'vertical', ...
 %          'CapSize', 10, 'LineWidth', 1, 'Color', col{5}, 'Marker', 'o');
-plot(7.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{5},'LineWidth', 3)
+% plot(7.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',col{5},'LineWidth', 3)
 scatter(7.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 %% Mowing
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
 throttle=zeros(length(velocity),1);
@@ -176,7 +176,7 @@ plot(1.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(1.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
@@ -274,7 +274,7 @@ scatter(2.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
  yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
 %% Seeding
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
 for k=1:length(velocity)
@@ -309,7 +309,7 @@ plot(2.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(2.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
@@ -406,7 +406,7 @@ plot(3.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(3.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 %% Disc Harrow
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
 for k=1:length(velocity)
@@ -441,7 +441,7 @@ plot(3.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(3.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
@@ -538,7 +538,7 @@ plot(4.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(4.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 %% Fertilize
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
 for k=1:length(velocity)
@@ -573,7 +573,7 @@ plot(4.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(4.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
@@ -670,7 +670,7 @@ plot(5.3*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(5.3,Runtime(2),'Marker','o','MarkerEdgeColor',col{5})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 %% Transport
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Runtime=zeros(length(velocity),1);
 A_100=zeros(length(velocity),1);
 for k=1:length(velocity)
@@ -705,7 +705,7 @@ plot(5.9*ones(1,length(Runtime(Runtime>0.1))),Runtime(Runtime>0.1),'-','Color',c
 scatter(5.9,Runtime(2),'Marker','o','MarkerEdgeColor',col{3})
 % yyaxis right; scatter(4.9, Bat_size_kWh/Runtime(2),1,'Marker','o','MarkerEdgeColor','w'); yyaxis left
 
-Opt_Config_1G_2103
+Opt_Config_1G_1604
 Runtime=zeros(length(velocity),1);
 for k=1:length(velocity)
     E=zeros(length(Operation),1);
@@ -809,4 +809,4 @@ set(gca, 'YScale', 'log'); yticks([1 2 3 4 5 6 7 8 9 10 12])
 xticks([1 2 3 4 5 6 7 8]); xticklabels({' ','Mowing', 'Seeding', 'Disc Harrow', 'Fertilize','Transport','Reference Cycle',' '});
 legend([s1,s2,s3,s4],'Axle Near, One Gear', 'Axle Near, Two Gear', 'Central Motor, One Gear', 'Central Motor, Two Gear','Location', 'southoutside')
 % print(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250305_Battery_Runtime.svg', '-dsvg');
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250325_Battery_Runtime.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250507_Battery_Runtime.pdf', 'ContentType', 'vector','Resolution', 300)

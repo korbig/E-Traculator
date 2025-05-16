@@ -20,10 +20,10 @@ s5=scatter(nan,nan,50,'Marker','o','MarkerEdgeColor',col{4});
 
 %opt_goal=["Reference","One Gear","Central Motor"];
 %% Data
-motor_r=[110 90];
-motor_f=[50 55];
+motor_r=[110 85];
+motor_f=[50 60];
 motor_c=[175, 155];
-gear=[1.6 1.5];
+gear=[1.7 1.5];
 pto_power=80;
 %% Plotting
 yyaxis right      % Rechte y-Achse aktivieren
@@ -42,5 +42,5 @@ xticks([1 2 3 4 5 6]); xticklabels({' ','Axle Near, One Gear', 'Axle Near, Two G
 grid on; box on; ylabel("Power in kW");ylim([0 200])
 legend([s1,s2,s3,s5],"Rear Motor","Front Motor","Central Motor","Gear step", 'Location', 'southoutside')
 % set(gcf, 'Units', 'centimeters', 'Position', [0, 0, 9, 6]);
-% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250317_Opt_Config.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gca, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250417_Opt_Config.pdf', 'ContentType', 'vector','Resolution', 300)
 % print(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250305_Opt_Config.svg', '-dsvg');

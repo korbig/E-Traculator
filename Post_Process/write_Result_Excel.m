@@ -1,12 +1,13 @@
-% Setup
+% Setup 
+% dont forget to set filter in PostProcess to 1000!
 clear
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW",...
            "ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW",...
            "ReferenceCycle_Transport_110_kW"];
-Config=["Opt_Config_1G_2103","Opt_Config_2G_2103",...
+Config=["Opt_Config_1G_1604","Opt_Config_2G_1604",...
         "Opt_Config_CM_1G_2003","Opt_Config_CM_2G_2003"];
 velocity=[0.8, 1, 1.2];
-xls_filename = 'LongitudinalSim_Results.xlsx';
+xls_filename = '250507_LongitudinalSim_Results.xlsx';
 
 
 % Hauptschleife
@@ -34,16 +35,16 @@ for k = 1:length(velocity)
                 lds.motor_load_r.P(:), lds.motor_load_r.T(:), lds.motor_load_r.n(:), lds.mot_load_r_eff(:), ...
                 lds.gear_r(:),lds.throttle(:),  ...
                 lds.T_f_load(:), lds.n_f_load(:), lds.T_r_load(:), lds.n_r_load(:), ...
-                lds.sum_F_res_N(:)];
+                lds.sum_F_res_N(:), lds.F_work_N(:)];
 
             var_names = {'time_s','dist_m','v_COG_mIs','slip_r','slip_f','working',...
                          'kappa_r','kappa_f','rho_r','rho_f','Motor P_f','Motor T_f','Motor n_f','eta_f',...
                          'Motor P_r','Motor T_r','Motor n_r','eta_r','gear_r','throttle',...
-                         'T_f_load','n_f_load','T_r_load','n_r_load','F_res_N'};
+                         'T_f_load','n_f_load','T_r_load','n_r_load','F_res_N','F_RearDraft_N'};
 
             % KPI-Zeile
-            KPI_names = {'integral_E','E_motor_trac_kWh','PTO_Energy_kWh','eta_DT','eta_total','field_dist_m'};
-            KPI_values = [integral_E, E_motor_trac_kWh, PTO_Energy_kWh, lds.eta_DT, lds.eta_total,field_dist_m];
+            KPI_names = {'integral_E','E_motor_trac_kWh','PTO_Energy_kWh','eta_DT','eta_res','eta_total','field_dist_m','Prod_kwHIha'};
+            KPI_values = [integral_E, E_motor_trac_kWh, PTO_Energy_kWh, lds.eta_DT, lds.eta_res, lds.eta_total,field_dist_m,Prod_kwHIha];
 
             % Excel schreiben
             short_config = extractAfter(Config(c), "Opt_Config_");

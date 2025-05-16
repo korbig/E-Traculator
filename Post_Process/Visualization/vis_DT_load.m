@@ -82,6 +82,8 @@
 % displayed with Force and Speed
 function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     % Create figure with specified size 
+    load("colormap_VWteardown_final.mat");
+    Corporate_design_colors;
     figure('Units', 'centimeters', 'Position', [0, 0, 9, 8]); % 9 cm wide, 6 cm tall 
     tractor_config;
     % Tire diameter and radius
@@ -102,18 +104,19 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
 
     % Plot efficiency contours with force and speed axes
     contourf(wheel_speed_kmh, force_kN, eff_map, Plot_Label_Vektor_eta);
-    colormap(jet);
+    colormap(colormap_VWteardown_vfinal);
+    caxis([0.3 0.9]);
     colorbar;
     hold on;
     
     % Plot the load point with adjusted values
     load_speed_kmh = n_load * rpm_to_kmh;
     load_force_kN = (T_load * 2) / 1000 / tire_radius;
-    scatter(load_speed_kmh, load_force_kN, '+'); % Adjust speed and force
+    scatter(load_speed_kmh, load_force_kN, '+','Color',prim_blue); % Adjust speed and force
     
     % Label the axes with font size 11 pt
-    xlabel('Speed (km/h)');
-    ylabel('Force (kN)');
+    xlabel('Speed in km/h');
+    ylabel('Force in kN');
     
     % Get the correct maximum speed and force values for each gear
     max_speed_1st_kmh = max(TM.n_WH(:, 1)) * rpm_to_kmh; % Max wheel speed in 1st gear
@@ -152,8 +155,10 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     legend('Efficiency Contours', 'Load Point', '1st Gear', '2nd Gear');
     
     % Add gear step and motor type to the title
-    title(sprintf('Efficiency & Load at %s Axle (%.1f kW, %d Gears, \\phi = %.2f, Motor Type: %s), %s Cycle', ...
-        string(side), mot.pwr, length(TM.i), gear_step, mot.type, string(operation)), 'FontSize', 11);
+    % title(sprintf('Efficiency & Load at %s Axle (%.1f kW, %d Gears, \\phi = %.2f, Motor Type: %s), %s Cycle', ...
+    %     string(side), mot.pwr, length(TM.i), gear_step, mot.type, string(operation)), 'FontSize', 11);
+    title(sprintf('At %s Axle, %.1f kW, %d Gears, \\phi = %.2f, Motor Type: %s', ...
+        string(side), mot.pwr, length(TM.i), gear_step, mot.type), 'FontSize', 11);
 
     hold off;
 end

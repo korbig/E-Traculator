@@ -2,7 +2,7 @@
 %% Load Data
 clear
 operation="ReferenceCycle_Seeding_110_kW";
-Opt_Config_2G_2103
+Opt_Config_2G_1604
 Single_Calculation;
 vel_factor=1;
 Longitudinal_init;
@@ -53,14 +53,14 @@ subplot(2,1,1);
 plot(lds.dist_m,lds.slip_f,'Color',prim_black); hold on% calculated slip
 plot(lds.dist_m,lds.slip_r,'Color',sek_grey_middle); hold on% calculated slip
 plot(s_m, Slip,'Color',akz_orange) % recorded slip
-xlim([0 90]);ylim([-0.1,0.3]); 
+xlim([0 80]);ylim([-0.1,0.15]); 
 xlabel('Distance in m');ylabel('Slip'); %title(config);
-legend('LDS AN front slip','LDS AN rear slip','LDS CM front slip','LDS CM rear slip','Recorded front slip','Location', 'northwest'); grid on; box on %,'LDS AN front slip','LDS AN rear slip'
+legend('LDS AN front slip','LDS AN rear slip','LDS CM front slip','LDS CM rear slip','Recorded front slip','Location', 'southwest'); grid on; box on %,'LDS AN front slip','LDS AN rear slip'
 %% Validation of velocity
 subplot(2,1,2); box on; grid on
 plot(lds.dist_m,lds.v_COG_mIs,'Color',prim_black); hold on% calculated slip
 plot(s_m, v_mIs,'Color',akz_orange); % recorded slip
-xlim([0 90]);ylim([0,3]); legend('LDS AN velocity','LDS CM velocity','Recorded velocity','Location', 'southwest');
+xlim([0 80]);ylim([0,3]); legend('LDS AN velocity','LDS CM velocity','Recorded velocity','Location', 'southwest');
 xlabel('Distance in m');ylabel('Velocity in m/s');grid on;% title(config);
 %% Validation of Power
 % subplot(1,3,3)
@@ -129,4 +129,4 @@ xlabel('Distance in m');ylabel('Velocity in m/s');grid on;% title(config);
 % figure(2); plot(out.s_COG_m,out.slip_f,'LineStyle', lineStyles{1},'Color',col{1},'DisplayName',['Front: 320I85R20, Rear: 420I85R30']); hold on;
 % figure(3); plot(out.s_COG_m,out.v_COG_mIs,'LineStyle', lineStyles{1},'Color',col{1},'DisplayName',['Front: 320I85R20, Rear: 420I85R30']); hold on; 
 
-% exportgraphics(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250414_validation_lds.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250507_validation_lds.pdf', 'ContentType', 'vector','Resolution', 300)
