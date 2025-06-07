@@ -31,7 +31,7 @@ for i = 1:length(markers(1:3))
 end
 
 
-opt_goal=["Axle Near, Two Gear","One Gear","Central Motor, Two Gear"];
+opt_goal=["Axle-ind., Two Gear","One Gear","Central Motor, Two Gear"];
 
 h = scatter(nan, nan, 100,'MarkerEdgeColor',akz_orange,'MarkerFaceColor',akz_orange, 'Marker',markers{3}); % Unsichtbare Punkte
 legendHandles = [legendHandles; h];
@@ -100,7 +100,7 @@ end
 %     plot(x,y,color=col{i})
 % end
 
-Opt_Config_CM_2G_2003
+Opt_Config_CM_2G_2405
 for i=1:length(Operation)
     x=zeros(length(Implement_factor),1);
     y=zeros(length(Implement_factor),1);
@@ -119,8 +119,8 @@ for i=1:length(Operation)
     plot(x,y,color=col{4})
 end
 
-legend(legendHandles, legendEntries, 'Location', 'southoutside');
-ylim([0 45]); 
+legend(legendHandles, legendEntries, 'Location', 'southoutside','NumColumns', 2);
+ylim([0 50]); 
 xlim([0 15])
  box on; xlabel("Implement width in m");ylabel("Energy consumption in kWh/ha")
  grid off;

@@ -32,7 +32,7 @@ col={akz_blue_light,sek_grey_dark};
 % xlim([2025, 2350]);ylim([-100,8000]); legend('LDS rear wheel torque','Rear Wheel Torque (Mayr)'); %,weight split = 0.64
 % xlabel('Distance [m]');ylabel('Torque [Nm]');title(config); grid on
 %% Validation of Slip
-fig=figure(2); subplot(2,1,1); box on;
+fig=figure(2); subplot(2,1,1); hold on; box on;
 plot(lds.dist_m,lds.slip_f,'Color',prim_blue); hold on% calculated slip
 plot(lds.dist_m,lds.slip_r,'Color',akz_blue_light); hold on% calculated slip
 
@@ -42,7 +42,7 @@ xlabel('Distance in m');ylabel('Slip'); %title(config);
 subplot(2,1,2); box on; grid on
 plot(lds.dist_m,lds.v_COG_mIs,'Color',prim_blue); hold on% calculated slip
 
-Opt_Config_CM_2G_2003
+Opt_Config_CM_2G_2405
 Single_Calculation;
 vel_factor=1;
 Longitudinal_init;
@@ -52,15 +52,15 @@ LDS_PostP; clear out
 subplot(2,1,1);
 plot(lds.dist_m,lds.slip_f,'Color',prim_black); hold on% calculated slip
 plot(lds.dist_m,lds.slip_r,'Color',sek_grey_middle); hold on% calculated slip
-plot(s_m, Slip,'Color',akz_orange) % recorded slip
+plot(s_m, Slip,'Color',akz_orange); hold on% recorded slip
 xlim([0 80]);ylim([-0.1,0.15]); 
 xlabel('Distance in m');ylabel('Slip'); %title(config);
-legend('LDS AN front slip','LDS AN rear slip','LDS CM front slip','LDS CM rear slip','Recorded front slip','Location', 'southwest'); grid on; box on %,'LDS AN front slip','LDS AN rear slip'
+legend('Axle-ind. front','Axle-ind. rear','Central motor front','Central motor rear','Recorded front','Location', 'southwest'); grid on; box on %,'LDS AN front slip','LDS AN rear slip'
 %% Validation of velocity
 subplot(2,1,2); box on; grid on
 plot(lds.dist_m,lds.v_COG_mIs,'Color',prim_black); hold on% calculated slip
 plot(s_m, v_mIs,'Color',akz_orange); % recorded slip
-xlim([0 80]);ylim([0,3]); legend('LDS AN velocity','LDS CM velocity','Recorded velocity','Location', 'southwest');
+xlim([0 80]);ylim([0,3]); legend('Axle-ind.','Central motor','Recorded','Location', 'southwest');
 xlabel('Distance in m');ylabel('Velocity in m/s');grid on;% title(config);
 %% Validation of Power
 % subplot(1,3,3)
@@ -130,3 +130,4 @@ xlabel('Distance in m');ylabel('Velocity in m/s');grid on;% title(config);
 % figure(3); plot(out.s_COG_m,out.v_COG_mIs,'LineStyle', lineStyles{1},'Color',col{1},'DisplayName',['Front: 320I85R20, Rear: 420I85R30']); hold on; 
 
 % exportgraphics(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250507_validation_lds.pdf', 'ContentType', 'vector','Resolution', 300)
+exportgraphics(fig, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250527_validation_lds.pdf', 'ContentType', 'vector','Resolution', 300)

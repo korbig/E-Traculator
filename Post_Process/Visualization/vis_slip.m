@@ -11,7 +11,7 @@ set(groot, 'defaultTextFontName', 'Palatino'); % Font name for text
 figure; hold on
 %% Plot
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
-Config=["Opt_Config_1G_1604","Opt_Config_2G_1604","Opt_Config_CM_1G_2003","Opt_Config_CM_2G_2003"];
+Config=["Opt_Config_1G_1604","Opt_Config_2G_1604","Opt_Config_CM_1G_2405","Opt_Config_CM_2G_2405"];
 for i=1:length(Operation)
     operation=Operation(i);
     for c=1:length(Config)

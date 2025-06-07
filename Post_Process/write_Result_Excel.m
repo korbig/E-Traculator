@@ -5,9 +5,9 @@ Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW",...
            "ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW",...
            "ReferenceCycle_Transport_110_kW"];
 Config=["Opt_Config_1G_1604","Opt_Config_2G_1604",...
-        "Opt_Config_CM_1G_2003","Opt_Config_CM_2G_2003"];
+        "Opt_Config_CM_1G_2405","Opt_Config_CM_2G_2405"];
 velocity=[0.8, 1, 1.2];
-xls_filename = '250507_LongitudinalSim_Results.xlsx';
+xls_filename = '250524_LongitudinalSim_Results.xlsx';
 
 
 % Hauptschleife
@@ -43,8 +43,8 @@ for k = 1:length(velocity)
                          'T_f_load','n_f_load','T_r_load','n_r_load','F_res_N','F_RearDraft_N'};
 
             % KPI-Zeile
-            KPI_names = {'integral_E','E_motor_trac_kWh','PTO_Energy_kWh','eta_DT','eta_res','eta_total','field_dist_m','Prod_kwHIha'};
-            KPI_values = [integral_E, E_motor_trac_kWh, PTO_Energy_kWh, lds.eta_DT, lds.eta_res, lds.eta_total,field_dist_m,Prod_kwHIha];
+            KPI_names = {'integral_E','E_motor_trac_kWh','PTO_Energy_kWh','eta_DT','eta_TE','eta_res','eta_total','field_dist_m','Prod_kwHIha'};
+            KPI_values = [integral_E, E_motor_trac_kWh, PTO_Energy_kWh, lds.eta_DT,lds.eta_TE, lds.eta_res, lds.eta_total,field_dist_m,Prod_kwHIha];
 
             % Excel schreiben
             short_config = extractAfter(Config(c), "Opt_Config_");

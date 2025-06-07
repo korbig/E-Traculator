@@ -57,7 +57,7 @@ E=[];
 % end
 for i=1:length(Operation)
     operation=Operation(i);
-    Opt_Config_CM_2G_2003; %Optimized on Refenrence Cycle
+    Opt_Config_CM_2G_2405; %Optimized on Refenrence Cycle
     Single_Calculation;
     Longitudinal_init;
     out=sim('Longitudinal_sim.slx');
@@ -71,7 +71,7 @@ for i = 1:numel(h)
 end
 
 % xticks([1 2 3 4 5 6 7]); xticklabels({' ','Mowing', 'Seeding', 'Disc Harrow', 'Fertilizing', 'Transport', ' '});
-xticks([1 2]); xticklabels({'Axle Near', 'Central Motor'});
+xticks([1 2]); xticklabels({'Axle Individual', 'Central Motor'});
 % xlim([1 7]);
 ylim([0 10])
 % legend([s2,s4], 'Axle Near, Two Gear', 'Central Motor, Two Gear','Location', 'southoutside')

@@ -35,7 +35,7 @@ end
 
 % Achsen und Legende
 set(gca, 'XTickLabel', labels)
-ylabel('Energy (Wh/km)')
+ylabel('Energy in Wh/km')
 ylim([0 600])
 box on
 

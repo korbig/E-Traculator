@@ -190,14 +190,23 @@ for o=1:length(Operation)
     lds.motor_load_f.T(1,:)=out.mot_load_f_T_Nm(1:filter:end);
     lds.motor_load_f.T(lds.motor_load_f.T<0)=0;
     lds.motor_load_f.n(1,:)=out.mot_load_f_n_1Imin(1:filter:end);
-    
+    %CM
+    lds.T_r_load=out.T_r_load(1:filter:end);
+    lds.T_r_load(lds.T_r_load<0)=0;
+    lds.T_f_CM_load=out.T_f_CM_load(1:filter:end);
+    lds.T_f_CM_load(lds.T_f_CM_load<0)=0;
     % Calculate motor power & energy at every time step
     lds.motor_load_r.P = lds.motor_load_r.T.* lds.motor_load_r.n*2*pi/(60*1000); 
     lds.motor_load_f.P = lds.motor_load_f.T.* lds.motor_load_f.n*2*pi/(60*1000); 
-    PTO_Power_kW=cycle.PTO_power(1:10:end);
-    PTO_Power_kW(isnan(PTO_Power_kW))=0;
+    % PTO_Power_kW=cycle.PTO_power(1:10:end);
+    % PTO_Power_kW(isnan(PTO_Power_kW))=0;
+    %% Central Motor
+    if topo ==1; 
+    lds.motor_load_r.P=2*(lds.T_r_load.* out.n_r_load(1:filter:end)*2*pi/(60*1000)+(1./VEH.eff_transfercase).*lds.T_f_CM_load.* out.n_f_load(1:filter:end)*2*pi/(60*1000)).*(1./out.mot_load_r_eff(1:filter:end));
+    end
+    %% Energy Calculation
     % E = sum(lds.mot_load_r.P  .* topo/2)/3600+sum(lds.mot_load_f.P  .* topo/2)/3600;
-    integral_E = trapz(lds.time_s, lds.motor_load_r.P+lds.motor_load_f.P)./3600 %+ sum(PTO_Power_kW)/3600
+    integral_E = trapz(lds.time_s, lds.motor_load_r.P(:)+lds.motor_load_f.P(:))./3600 %+ sum(PTO_Power_kW)/3600
     % Area_ha=out.s_COG_m(end)*Imp.b/10000;
     clear out lds
     Simulink.sdi.clear

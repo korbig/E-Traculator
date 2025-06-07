@@ -108,7 +108,7 @@ elseif topo == 2
     TM.FD_eff = eff_diff * eff_planetary; 
 elseif topo == 1
     eff_diff = eff_bevel * ones(60, 100);
-    eff_transfercase = eff_spur - 0.02; %additional losses for clutch
+    eff_transfercase = 1;% eff_spur - 0.02; %additional losses for clutch
     TM.FD_eff = eff_transfercase * eff_diff * eff_planetary;
 end
 

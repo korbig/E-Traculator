@@ -10,10 +10,10 @@ set(groot, 'defaultAxesFontName', 'Arial'); % Font name for axes
 set(groot, 'defaultTextFontSize', 8);      % Font size for text
 set(groot, 'defaultTextFontName', 'Arial'); % Font name for text
 col={prim_blue,akz_blue_light,akz_orange,akz_green,sek_grey_middle};
-figure(1); hold on; box on
+figure(); hold on; box on
 %% plot
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
-Config=["Opt_Config_2G_1604","Opt_Config_CM_2G_2003"];
+Config=["Opt_Config_2G_1604","Opt_Config_CM_2G_2405"];
 colors=hex2rgb({prim_black,akz_orange,prim_blue,akz_green,sek_grey_middle,akz_beige});
 for c = 1:length(Config)
     eval(Config(c)) % Konfigurationsdaten laden

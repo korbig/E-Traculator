@@ -84,7 +84,8 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
     % Create figure with specified size 
     load("colormap_VWteardown_final.mat");
     Corporate_design_colors;
-    figure('Units', 'centimeters', 'Position', [0, 0, 9, 8]); % 9 cm wide, 6 cm tall 
+    figure('Units', 'centimeters', 'Position', [0, 0, 12, 9]); % 9 cm wide, 6 cm tall 
+    set(groot, 'defaultAxesFontSize', 10);      % Font size for axes
     tractor_config;
     % Tire diameter and radius
     tire_diameter = tire_diam_r; % in meters
@@ -130,16 +131,16 @@ function [] = vis_DT_load(TM, mot, n_load, T_load, eff_map, side, operation)
 
     % Set x-axis and y-axis ticks
     % km/h tick marks at rounded intervals
-    x_ticks = [0, 10, 20, 30, max_speed_2nd_kmh]; 
+    x_ticks = [0, 10, 20, 30, 40, max_speed_2nd_kmh]; 
     xticks(x_ticks);
     
     % Force tick marks at rounded intervals
-    y_ticks = [0, 3, 6, 9, 12, max_force_1st];
+    y_ticks = [0, 5, 10, 15 ,20 ,max_force_1st];
     yticks(y_ticks);
     
     % Display tick labels as integers
     xtickformat('%.0f'); % Format x-axis tick labels as whole numbers
-    ytickformat('%.1f'); % Format y-axis tick labels as one decimal number
+    ytickformat('%.0f'); % Format y-axis tick labels as one decimal number
 
 %     % Plot outlines for 1st gear region with adjusted values
 %     plot([0, max_speed_1st_kmh, max_speed_1st_kmh, 0, 0], ...

@@ -38,7 +38,7 @@ for i = 1:length(markers(1:4))
     legendEntries{end+1} = sprintf('Operation: %s', work(i));
 end
 
-opt_goal=["Axle Near, Two Gear","One Gear","Central Motor, Two Gear"];
+opt_goal=["Axle-ind., Two Gear","One Gear","Central Motor, Two Gear"];
 
 h = scatter(nan, nan, 100,'MarkerEdgeColor',akz_orange,'MarkerFaceColor',akz_orange, 'Marker',markers{3}); % Unsichtbare Punkte
 legendHandles = [legendHandles; h];
@@ -119,7 +119,7 @@ end
 %     end
 % end
 
-Opt_Config_CM_2G_2003
+Opt_Config_CM_2G_2405
 for i=1:length(Operation)
     x=zeros(length(velocity),1);
     y=zeros(length(velocity),1);
@@ -147,7 +147,7 @@ end
 
 
 %xticks([1 2 3 4 5 6 7]); xticklabels({' ','Mowing', 'Seeding', 'DiscHarrow', 'Fertilizing', 'Transport', ' '});
-legend(legendHandles, legendEntries, 'Location', 'southoutside');
+legend(legendHandles, legendEntries, 'Location', 'southoutside','NumColumns', 3);
 ylim([0 40]); xlim([0 40])
 grid on; box on; xlabel("Energy Consumption in kWh/ha");ylabel("Productivity in ha/h")
 colormap(cmap);
