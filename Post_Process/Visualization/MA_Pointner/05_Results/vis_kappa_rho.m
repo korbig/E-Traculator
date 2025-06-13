@@ -12,9 +12,9 @@ set(groot, 'defaultTextFontName', 'Arial'); % Font name for text
 col={prim_blue,akz_blue_light,akz_orange,akz_green,sek_grey_middle};
 %% Plot
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
-Config=["Opt_Config_2G_1604","Opt_Config_CM_2G_2003"];
+Config=["Opt_Config_2G_1604","Opt_Config_CM_2G_2405"];
 eval(Config(1)) % Konfigurationsdaten laden
-operation=Operation(3);
+operation=Operation(5);
 Single_Calculation;
 vel_factor=1;
 Longitudinal_init;
@@ -32,10 +32,10 @@ xlabel('Distance in m');ylabel('Net traction coefficient \kappa, Rolling resista
 box on; grid on
 % xlim([0 80]);ylim([-0.2 0.3]); 
 
-yyaxis right; ax=gca; ax.YColor = prim_black;
-plot(s_m,h_m,'Color',akz_green)
-xlabel('Distance in m');ylabel('Altitude in m'); %title(config
+% yyaxis right; ax=gca; ax.YColor = prim_black;
+% plot(s_m,h_m,'Color',akz_green)
+% xlabel('Distance in m');ylabel('Altitude in m'); %title(config
 box on; grid on
 % xlim([0 80]);ylim([540 550]); 
 legend('\kappa front','\kappa rear','\rho front','\rho rear','Altitude','Location', 'southwest');
-exportgraphics(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250508_kappa_rho.pdf', 'ContentType', 'vector','Resolution', 300)
+exportgraphics(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250612_kappa_rho_dh.pdf', 'ContentType', 'vector','Resolution', 300)

@@ -2,9 +2,9 @@
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
 % Operation=["ReferenceCycle_Transport_110_kW"];
 
-Config=["Opt_Config_1G_1604","Opt_Config_2G_1604","Opt_Config_CM_1G_2405","Opt_Config_CM_2G_2405"];
+% Config=["Opt_Config_1G_1604","Opt_Config_2G_1604","Opt_Config_CM_1G_2405","Opt_Config_CM_2G_2405"];
 % Config=["Opt_Config_CM_2G_2405","fix_design_250526"];
-% Config=["Opt_Config_CM_1G_2405","Opt_Config_CM_2G_2405"];
+Config=["Opt_Config_CM_1G_2405"];
 % Config=["fix_design_250526"];
 % filter=10000; % Filter Results 
 %Init Variables
@@ -66,8 +66,7 @@ for c=1:length(Config)
         T_r=T_CM; 
     end
     vis_DT_load(TM_r, motor_r, n_r(1:filter:end), T_r(1:filter:end), eff_map_r, 'rear', Config(c)); ylim([0 inf]) % plot eff map 
-    eta(c)=sum(E_w)/sum(E) % calc eff
-    eta_DT(c)=sum(E_w)/sum(E_motor_trac_kWh);
+    eta_DT(c)=sum(E_w)/sum(E) % calc eff
     eta_res(c)=sum(E_COG)/sum(E)
     eta_tot(c)=sum(E_work)/sum(E)
     eta_TE(c)=sum(E_work)/sum(E_w)

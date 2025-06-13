@@ -23,7 +23,6 @@ g=9.81;
 %% Soil
 if ~exist('CI_f', 'var')
     CI_f = 450; % if not defined outside script, set to seeding value
-    disp('Attention: Default CI=450')
 end
 %% Wheel Parameters
 Tire_f=Front_540I65R24(CI_f,VEH.Fwf_kN); %Front Tire
