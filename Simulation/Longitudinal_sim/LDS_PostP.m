@@ -83,7 +83,6 @@ lds.P_f_load_kW=lds.T_f_load.* lds.n_f_load*2*pi/(60*1000); % front wheel load
 lds.P_r_load_kW=lds.T_r_load.* lds.n_r_load*2*pi/(60*1000); % rear wheel load
 lds.E_wheels_kWh = trapz(lds.time_s, lds.P_f_load_kW*2+lds.P_r_load_kW*2)./3600; % total wheel energy
 lds.eta_DT=lds.E_wheels_kWh/E_motor_trac_kWh;  % DE, Drivetrain efficiency
-% lds.eta_DT=trapz(lds.time_s, lds.motor_load_f.P(:).*lds.mot_load_f_eff+lds.motor_load_r.P(:).*lds.mot_load_r_eff)/trapz(lds.time_s, lds.motor_load_f.P(:)+lds.motor_load_r.P(:));
 %% Calculate Tractive Efficiency
 lds.eta_r_T=lds.kappa_r(lds.motor_load_r.T>=0)./(lds.kappa_r(lds.motor_load_r.T>=0)+lds.rho_r(lds.motor_load_r.T>=0)).*(1-lds.slip_r(lds.motor_load_r.T>=0)); % TE rear
 lds.eta_f_T=lds.kappa_f(lds.motor_load_r.T>=0)./(lds.kappa_f(lds.motor_load_r.T>=0)+lds.rho_f(lds.motor_load_r.T>=0)).*(1-lds.slip_f(lds.motor_load_r.T>=0)); % TE front
@@ -95,16 +94,4 @@ lds.eta_TE=(trapz(lds.time_s,lds.F_work_N.*lds.v_COG_mIs/1000)./3600)./lds.E_whe
 %% Calculate Total Efficiency
 lds.eta_res= (trapz(lds.time_s,lds.sum_F_res_N.*lds.v_COG_mIs/1000)./3600)/E_motor_trac_kWh; % mean eff of resistance forces 
 lds.eta_total= (trapz(lds.time_s,lds.F_work_N.*lds.v_COG_mIs/1000)./3600)/E_motor_trac_kWh; % PDE
-%% VISUALIZE LDS
-%%%
-% vis_load_cycle(cycle, operation)  
-% %vis_load_cycle_power_comparison(cycle, operation, lds.T_r_load, T_f_load, lds.n_r_load, n_f_load)
-% vis_mot_eff(motor_r, 'rear')  
-% vis_inv_eff(motor_r, inverter_r, 'rear') 
-% vis_drivetrain_eff(motor_r, TM_r, 'rear')
-% vis_transm_eff(TM_r, motor_r, 1)
-% vis_gears_load_at_tire(motor_r, TM_r, FD_r.i, tire_diam_r, lds.v_COG_mIs*3.6, lds.T_r_load, topo, shift_map_r, 'rear')
-% vis_motor_load(TM_r, motor_r, lds.motor_load_r, 1, 'rear')  % Currently only available for "gear 1", because gear shift algorithm is implemented
-%  vis_DT_load(TM_r, motor_r, lds.n_r_load, lds.T_r_load, eff_map_r, 'rear', operation)
-% vis_gear_selection(TM_r, tire_diam_r, shift_map_r, lds.gear_r, 'rear')
-%vis_PTO_load_at_shaft(TM_PTO, motor_PTO, cycle.PTO_speed, cycle.PTO_torque)
+

@@ -4,6 +4,7 @@
 step_size=0.001; % Simulation step size
 motor_design=1; %0 for CM, 1 for AN
 topo_sim=2; 
+%Transport Cycle Parameter Initialization
 Imp.m_kg=0;
 Imp.transport=0;
 Imp.Cr=0;
@@ -35,17 +36,17 @@ try
 end
 %% Cycle specific parameter
 if operation=="ReferenceCycle_Mowing_110_kW"
-  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor;%*Imp.b/Imp.b_ref;;
-  CI_f=1200;
-  Imp.b=8.3;
+  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor
+  CI_f=1200; % Soil Cone index
+  Imp.b=8.3; % Implement width
 end
 if operation=="ReferenceCycle_Seeding_110_kW"
-  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor;%*Imp.b/Imp.b_ref;
+  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor
   CI_f=450; 
   Imp.b=3;
 end
 if operation=="ReferenceCycle_DiscHarrow_110_kW"
-  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor;%*Imp.b/Imp.b_ref;
+  F_RearDraft_N=cycle.RearDraft_N([true; abs(diff(cycle.distance_m)) > 0.01]);%*imp_factor
   CI_f=900; 
   Imp.b=3;
 end
@@ -64,15 +65,14 @@ if operation=="ReferenceCycle_Transport_110_kW"
 end
 s_m=cycle.distance_m([true; abs(diff(cycle.distance_m)) > 0.01]); %Distance
 s_m=s_m-s_m(1);
-F_RearDraft_N=smooth((F_RearDraft_N+4200)*1.82); % scale rear draft accordingly
+F_RearDraft_N=smooth((F_RearDraft_N+4200)*1.82); % scale rear draft according to on field experiments
 F_RearDraft_N(F_RearDraft_N>0)=0;
 Status=cycle.rear_hitch_working_numeric([true; abs(diff(cycle.distance_m)) > 0.01]); % Working status
-v_mIs=cycle.speed_over_ground_kmh([true; abs(diff(cycle.distance_m)) > 0.01])/3.6;%*vel_factor;%*vel_factor;
+v_mIs=cycle.speed_over_ground_kmh([true; abs(diff(cycle.distance_m)) > 0.01])/3.6;%*vel_factor; -> factor to change target velocity
 h_m=cycle.altitude_m([true; abs(diff(cycle.distance_m)) > 0.01]); % altitude profile
 v_wheel_mIs=cycle.speed([true; abs(diff(cycle.distance_m)) > 0.01])./3.6; % recorded wheel velocity -> for comparison
-
 alpha= [0;atan(smooth(diff(h_m)) ./ smooth(diff(s_m)))]; % gradient
-Slip= slip(smooth(v_wheel_mIs),smooth(v_mIs)); %slip front rear: ./VEH.lead_fw
+Slip= slip(smooth(v_wheel_mIs),smooth(v_mIs)); %slip front -> for comparison
 %% Load Tractor 
 tractor_config;
 

@@ -1,6 +1,5 @@
-%% E-Tractolator Single Calculation
-% In this function, one drivetrain with one operation can be calculated. In
-% the end, the data can be plotted.
+%% E-Traculator Single Calculation
+% In this function, one drivetrain with one operation can be calculated. 
 
 % Get the full path of the current script
 currentScriptPath = fileparts(mfilename('fullpath'));
@@ -19,8 +18,6 @@ Opt_Config_CM_1G_2405; % Optimized Config
 % PTO topology
 mot_pwr_PTO = 80;
 timestep = 0.1; % For PTO Design, NOT for Simulink model
-% Select shift mode
-shift_mode = "Hys-Band";  % For Drivetrain Design, Simulink model uses different shift strategy
 
 %Vehicle parameter
 tau = tire_diam_f/tire_diam_r;  % tire size ratio

@@ -14,7 +14,7 @@ col={prim_blue,akz_blue_light,akz_orange,akz_green,sek_grey_middle};
 Operation=["ReferenceCycle_Mowing_110_kW","ReferenceCycle_Seeding_110_kW","ReferenceCycle_DiscHarrow_110_kW","ReferenceCycle_Fertilizing_110_kW","ReferenceCycle_Transport_110_kW"];
 Config=["Opt_Config_2G_1604","Opt_Config_CM_2G_2405"];
 eval(Config(1)) % Konfigurationsdaten laden
-operation=Operation(5);
+operation=Operation(2);
 Single_Calculation;
 vel_factor=1;
 Longitudinal_init;
@@ -38,4 +38,4 @@ box on; grid on
 box on; grid on
 % xlim([0 80]);ylim([540 550]); 
 legend('\kappa front','\kappa rear','\rho front','\rho rear','Altitude','Location', 'southwest');
-exportgraphics(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250612_kappa_rho_dh.pdf', 'ContentType', 'vector','Resolution', 300)
+% exportgraphics(gcf, '/Users/markuspointner/LRZ Sync+Share/FTM-Masterarbeit/Abbildungen/Figures/250612_kappa_rho_dh.pdf', 'ContentType', 'vector','Resolution', 300)
