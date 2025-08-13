@@ -9,11 +9,11 @@ addpath(genpath(currentScriptPath));
 start_sim=0; % Simulate Simulink
 PostP=0; % Post Process 
 %% CYCLE
-operation="ReferenceCycle_DiscHarrow_110_kW";
+% operation="ReferenceCycle_DiscHarrow_110_kW";
 load(operation) 
 %% Tractor configuration
 tractor_config;
-Opt_Config_CM_1G_2405; % Optimized Config
+% Opt_Config_CM_1G_2405; % Optimized Config
 %% Drivetrain Design PreProcess
 % PTO topology
 mot_pwr_PTO = 80;

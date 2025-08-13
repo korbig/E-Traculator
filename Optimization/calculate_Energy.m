@@ -52,9 +52,7 @@ for o=1:length(Operation)
         [motor_central] = load_motor(mot_pwr_central, mot_type);
         [inverter_central] = load_inverter(mot_pwr_central, mot_type);
         [FD, TM, shift_map, eff_map] = Drivetrain_Design(motor_central, inverter_central, n_r_max, n_i, topo, phi, 'central', shift_mode);
-        % Calculate drivetrain efficiency with central motor
-        [motor_load, eff_DT, gear_select, stop, num_shifts, eff_DT_weighted] = Drivetrain_with_shift(T_r_load, n_r_load, FD.i, TM, topo, shift_map, timestep);
-    
+        
     else % Axle-near motor or wheel-near motor configuration
     
     % Load motor maps
